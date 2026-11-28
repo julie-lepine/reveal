@@ -494,6 +494,22 @@ function patchTouchesSignatureEveningDraft(patch) {
   );
 }
 
+let statePatchListener = null;
+
+/** Écoute légère de chaque saveStatePatch (retour en haut à chaque nouvelle manche). */
+export function setStatePatchListener(fn) {
+  statePatchListener = typeof fn === "function" ? fn : null;
+}
+
+function notifyStatePatched(patch) {
+  if (!statePatchListener) return;
+  try {
+    statePatchListener(patch);
+  } catch (e) {
+    console.warn("REVEAL state patch listener:", e?.message || e);
+  }
+}
+
 export function saveStatePatch(patch) {
   state = { ...state, ...patch };
   if (patch.lobby) state.lobby = { ...state.lobby, ...patch.lobby };
@@ -504,6 +520,7 @@ export function saveStatePatch(patch) {
   if (patch.settings) state.settings = { ...state.settings, ...patch.settings };
   save();
   if (patchTouchesSignatureEveningDraft(patch)) notifySignatureEveningArchiveDraft();
+  notifyStatePatched(patch);
 }
 
 /**

@@ -45,7 +45,7 @@ function assertRevealHierarchy(body, anchors, label) {
 describe("UX-HOST-01 - hiérarchie reveal mid-round", () => {
   it("Trivia reveal : bonne réponse → CTA → classement live", () => {
     const file = src("js/games/trivia.js");
-    const start = file.indexOf('} else if (phase === "reveal")');
+    const start = file.indexOf("} else if (showReveal)");
     const end = file.indexOf("} else {", start);
     const body = file.slice(start, end);
     assertRevealHierarchy(
@@ -64,7 +64,7 @@ describe("UX-HOST-01 - hiérarchie reveal mid-round", () => {
 
   it("Consensus reveal : résultats → CTA → classement", () => {
     const file = src("js/games/consensus.js");
-    const start = file.indexOf('} else if (phase === "reveal")');
+    const start = file.indexOf('} else if (viewPhase() === "reveal")');
     const end = file.indexOf("} else {", start);
     const body = file.slice(start, end);
     assertRevealHierarchy(

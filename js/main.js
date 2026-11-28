@@ -1,4 +1,14 @@
-import { initRouter, registerScreen, navigate, resetNav } from "./core/router.js";
+import {
+  initRouter,
+  registerScreen,
+  navigate,
+  resetNav,
+  onScreenChange,
+  getCurrentScreen,
+} from "./core/router.js";
+import { installGameStageScroll } from "./core/gameStageScroll.js";
+import { getState, setStatePatchListener } from "./core/state.js";
+import { schedulePageScrollReset } from "./core/ui.js";
 import { initBottomNav } from "./core/bottomNav.js";
 import { initAds } from "./core/ads.js";
 import { initExitGameDelegation } from "./core/exitGame.js";
@@ -159,6 +169,14 @@ try {
   initFriendRequestNotice();
   initLobbyInviteNotice();
   initClientCompatibilityForeground();
+  // Nouvelle manche / phase sur le même écran de jeu : retour en haut pour tous.
+  installGameStageScroll({
+    onScreenChange,
+    getCurrentScreen,
+    getState,
+    setStatePatchListener,
+    schedulePageScrollReset: () => schedulePageScrollReset(document.getElementById("app")),
+  });
   armNativeSplashSafetyHide();
 } catch (e) {
   console.error("REVEAL init:", e);

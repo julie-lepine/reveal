@@ -567,7 +567,10 @@ export function mountTrivia(app) {
     const session = trivia.getSession();
     const totalQuestions = session.deck?.length || 0;
     const standings = session.results?.standings || trivia.getPodiumAwards(trivia.buildStandings(matchScores));
-    const scoreTitle = phase === "reveal" ? "Classement en direct" : "Classement temps reel";
+    // Fin de partie en cours (phase « final » avant le récap de la soirée) : on
+    // garde la dernière révélation à l'écran au lieu d'un flash « Partie terminée ».
+    const showReveal = phase === "reveal" || (phase === "final" && Boolean(currentQuestion));
+    const scoreTitle = showReveal ? "Classement en direct" : "Classement temps reel";
 
     let phaseHtml = "";
     if (phase === "question") {
@@ -598,7 +601,7 @@ export function mountTrivia(app) {
               </button>`
             : ""
         }`;
-    } else if (phase === "reveal") {
+    } else if (showReveal) {
       const correctIdx = lastRound?.correctIndex ?? currentQuestion?.correct;
       phaseHtml = `
         ${renderTriviaQuestion({
