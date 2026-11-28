@@ -42,9 +42,19 @@ describe("skin Nouvel An : contraste du texte blanc", () => {
   const skins = read("css/event-skins.css");
   const tokens = read("css/tokens.css");
 
-  for (const name of ["--color-primary", "--color-primary-hot"]) {
+  // Depuis la refonte des skins : chaque saison déclare --ev-a / --ev-hot,
+  // repris en --color-primary / --color-primary-hot sur les écrans du périmètre.
+  it("les couleurs de saison remplacent bien les couleurs principales", () => {
+    assert.match(skins, /--color-primary:\s*var\(--ev-a\)/);
+    assert.match(skins, /--color-primary-hot:\s*var\(--ev-hot\)/);
+  });
+
+  for (const [name, evName] of [
+    ["--color-primary", "--ev-a"],
+    ["--color-primary-hot", "--ev-hot"],
+  ]) {
     it(`${name} au moins aussi lisible que l'original`, () => {
-      const nye = contrastOnWhite(tokenIn(skins, "html.event-nye", name));
+      const nye = contrastOnWhite(tokenIn(skins, "html.event-nye", evName));
       const base = contrastOnWhite(rootToken(tokens, name));
       assert.ok(
         nye >= base,

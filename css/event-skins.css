@@ -25,7 +25,7 @@ html.event-christmas .logo--with-img .subtitle::after { content: "pendant les F�
 
 html.event-nye {
   --ev-label: "🥂  Nouvel An";
-  --ev-a: #b8860b; --ev-hot: #d4a017; --ev-b: #8b5cf6; --ev-soft: #ddd6fe; --ev-deep: #6d28d9;
+  --ev-a: #b8860b; --ev-hot: #c4921a; --ev-b: #8b5cf6; --ev-soft: #ddd6fe; --ev-deep: #6d28d9;
   --ev-bg: #12100a; --ev-bg-deep: #080704;
   --ev-short: "🥂  Nouvel An";
   --ev-a-rgb: 184, 134, 11; --ev-b-rgb: 139, 92, 246; --ev-soft-rgb: 221, 214, 254;
