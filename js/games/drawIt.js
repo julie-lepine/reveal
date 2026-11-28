@@ -43,7 +43,7 @@ import { requireLobbyPlay } from "../core/gameGuard.js";
 import { withClickLock } from "../core/actionLock.js";
 import { createMountGuard } from "../core/mountLifecycle.js";
 import { navigate } from "../core/router.js";
-import { escapeHtml, pageShell, schedulePageScrollToElement } from "../core/ui.js";
+import { escapeHtml, pageShell, schedulePageScrollReset } from "../core/ui.js";
 import { gamePlayTitleHtml } from "../core/gameTitle.js";
 import { bindNav } from "../screens/nav.js";
 import { gameExitBarHtml, bindExitGame } from "../core/exitGame.js";
@@ -415,14 +415,6 @@ export function mountDrawIt(app) {
     }
     if ((lastPlayIdentity.phase || null) !== (session.phase || null)) return true;
     return false;
-  }
-
-  function drawingBoxEl() {
-    return (
-      app.querySelector(".draw-it-board") ||
-      app.querySelector(".draw-it-recap") ||
-      app.querySelector("#draw-it-canvas-host")
-    );
   }
 
   function hasStableGuessComposer() {
@@ -955,7 +947,8 @@ export function mountDrawIt(app) {
     bindGuessChat(session);
     bindTools();
     rememberPlayIdentity(session);
-    if (resetScroll) schedulePageScrollToElement(drawingBoxEl, app);
+    // Nouvelle manche / phase : tout l'écran depuis le haut (titre, chrono, mot, dessin).
+    if (resetScroll) schedulePageScrollReset(app);
 
     app.querySelector("#draw-it-advance")?.addEventListener(
       "click",

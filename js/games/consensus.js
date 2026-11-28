@@ -543,9 +543,17 @@ export function mountConsensus(app) {
     return roundChanged;
   }
 
+  /**
+   * Phase affichée : pendant la fin de partie (« final » avant le récap de la
+   * soirée), on garde la dernière révélation au lieu d'un flash « Partie terminée ».
+   */
+  function viewPhase() {
+    return phase === "final" && currentQuestion ? "reveal" : phase;
+  }
+
   function shouldScrollToTop() {
     return (
-      phase !== lastRenderedPhase ||
+      viewPhase() !== lastRenderedPhase ||
       (phase === "question" && questionIdx !== lastRenderedQuestionIdx)
     );
   }
@@ -1182,7 +1190,7 @@ export function mountConsensus(app) {
           <p class="hint">On compare toutes les réponses pour faire émerger la perception collective.</p>
           <div class="truth-meter__suspense-pulse" aria-hidden="true"></div>
         </div>`;
-    } else if (phase === "reveal") {
+    } else if (viewPhase() === "reveal") {
       phaseHtml = `
         ${renderConsensusResults({
           question: currentQuestion,
@@ -1269,7 +1277,7 @@ export function mountConsensus(app) {
         scrollPageToTop();
       });
     }
-    lastRenderedPhase = phase;
+    lastRenderedPhase = viewPhase();
     lastRenderedQuestionIdx = questionIdx;
 
     if (phase === "question") {
