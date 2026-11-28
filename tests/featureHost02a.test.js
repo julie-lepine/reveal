@@ -108,7 +108,7 @@ describe("FEATURE-HOST-02A/02B — SKUs + carte Menu", () => {
   it("privacy in-app : Maître 9,99 / 7,00 / 3,00, pas 12,99", () => {
     const host = PRIVACY_POLICY.sections.find((s) => s.heading === "Achat Maître de soirée");
     const hosting = PRIVACY_POLICY.sections.find((s) => s.heading === "Hébergement et sous-traitants");
-    assert.equal(PRIVACY_POLICY.updated, "24 novembre 2026");
+    assert.equal(PRIVACY_POLICY.updated, "28 novembre 2026");
     assert.ok(host);
     assert.match(host.body, /9,99 € TTC/);
     assert.match(host.body, /7,00 € TTC/);
@@ -190,5 +190,14 @@ describe("FEATURE-HOST-02A/02B — SKUs + carte Menu", () => {
       assert.match(adfree, />Inclus</);
       assert.equal(adfree.includes("btn-adfree-buy"), false);
     });
+  });
+});
+
+describe("politique in-app : 18+ (classification stores)", () => {
+  it("section Mineurs réservée aux 18 ans et plus", async () => {
+    const { PRIVACY_POLICY } = await import("../data/legalContent.js");
+    const minors = PRIVACY_POLICY.sections.find((s) => s.heading === "Mineurs");
+    assert.match(minors.body, /18 ans et plus/);
+    assert.doesNotMatch(minors.body, /16 ans/);
   });
 });

@@ -9,7 +9,7 @@ import {
 
 export const PRIVACY_POLICY = {
   title: "Politique de confidentialité",
-  updated: "24 novembre 2026",
+  updated: "28 novembre 2026",
   sections: [
     {
       heading: "Qui sommes-nous ?",
@@ -65,7 +65,7 @@ export const PRIVACY_POLICY = {
     },
     {
       heading: "Mineurs",
-      body: "L'application est destinée à un public majeur en soirée entre amis. Ne pas utiliser si vous avez moins de 16 ans sans accord parental.",
+      body: "L'application est réservée aux personnes de 18 ans et plus. Elle ne doit pas être utilisée par des mineurs.",
     },
     {
       heading: "Modifications",
