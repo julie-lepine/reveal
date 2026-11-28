@@ -32,7 +32,7 @@ export function mountTriviaSetup(app) {
     const validation = trivia.validateLaunchConfig();
     if (!validation.ok) {
       await showAppAlert(
-        `Il manque ${validation.missing} question(s) pour lancer ${validation.requested} manche(s) sur le theme ${validation.themeLabel}.`,
+        `Il manque ${validation.missing} question(s) pour lancer ${validation.requested} manche(s) sur le thème ${validation.themeLabel}.`,
         {
           title: "Banque insuffisante",
           icon: "🧠",

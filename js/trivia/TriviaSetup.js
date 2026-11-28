@@ -1,7 +1,6 @@
 import { escapeHtml } from "../core/ui.js";
 import { gameTitleHtml } from "../core/gameTitle.js";
-import { playerNameHtml } from "../core/signatureUi.js";
-import { prepStartSlotHtml } from "../core/prepScreen.js";
+import { playersReadySectionHtml, prepStartSlotHtml } from "../core/prepScreen.js";
 
 export function renderTriviaSetup({
   themeId,
@@ -18,10 +17,10 @@ export function renderTriviaSetup({
 } = {}) {
   return `
     ${gameTitleHtml("trivia-prep", { kicker: "Configuration", rulesKey: "trivia" })}
-    <p class="game-intro">Répondez juste, mais surtout vite : une bonne réponse vaut +10 pts, le plus rapide a répondre juste prend +10 pts bonus. La manche se cloture des que tout le monde a répondu.</p>
+    <p class="game-intro">Répondez juste, mais surtout vite : une bonne réponse vaut +10 pts, le plus rapide à répondre juste prend +10 pts bonus. La manche se clôture dès que tout le monde a répondu.</p>
 
     <div class="card">
-      <p class="card-heading">Theme</p>
+      <p class="card-heading">Thème</p>
       <div class="theme-chips">
         ${themes
           .map(
@@ -64,24 +63,15 @@ export function renderTriviaSetup({
         <strong>${prep.requested}</strong> question${prep.requested > 1 ? "s" : ""}
         · ${escapeHtml(prep.durationLabel)}
       </p>
-      ${!isHost ? `<p class="hint">Seul l'hote peut modifier les reglages.</p>` : ""}
+      ${!isHost ? `<p class="hint">Seul l'hôte peut modifier les réglages.</p>` : ""}
     </div>
 
     <div class="card" id="trivia-players">
-      <p class="card-heading">Joueurs prets</p>
-      ${members
-        .map(
-          (member) => `
-        <div class="lobby-player ${readyMap[member.name] ? "lobby-player--ready" : ""}">
-          <span class="lobby-player__status">${readyMap[member.name] ? "✓" : "…"}</span>
-          ${playerNameHtml(member, "lobby-player__name")}
-        </div>`
-        )
-        .join("")}
+      ${playersReadySectionHtml(members, readyMap)}
     </div>
 
     <button type="button" class="btn btn-ready ${localReady ? "btn-ready--active" : ""}" id="btn-trivia-ready">
-      ${localReady ? "Pret ✓" : "Je suis pret !"}
+      ${localReady ? "Prêt ✓" : "Je suis prêt !"}
     </button>
 
     <div id="trivia-start-slot">

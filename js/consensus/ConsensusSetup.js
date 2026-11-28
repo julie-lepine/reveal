@@ -1,7 +1,6 @@
 import { escapeHtml } from "../core/ui.js";
 import { gameTitleHtml } from "../core/gameTitle.js";
-import { playerNameHtml } from "../core/signatureUi.js";
-import { prepStartSlotHtml } from "../core/prepScreen.js";
+import { playersReadySectionHtml, prepStartSlotHtml } from "../core/prepScreen.js";
 
 export function renderConsensusSetup({
   questionCount,
@@ -46,16 +45,7 @@ export function renderConsensusSetup({
     </div>
 
     <div class="card" id="consensus-players">
-      <p class="card-heading">Joueurs prêts</p>
-      ${members
-        .map(
-          (member) => `
-        <div class="lobby-player ${readyMap[member.name] ? "lobby-player--ready" : ""}">
-          <span class="lobby-player__status">${readyMap[member.name] ? "✓" : "…"}</span>
-          ${playerNameHtml(member, "lobby-player__name")}
-        </div>`
-        )
-        .join("")}
+      ${playersReadySectionHtml(members, readyMap)}
     </div>
 
     <button type="button" class="btn btn-ready ${localReady ? "btn-ready--active" : ""}" id="btn-consensus-ready">
