@@ -14,6 +14,8 @@ import {
   traitreToRemote,
   speedVoteToRemote,
   clutchToRemote,
+  holdUpToRemote,
+  bunkerToRemote,
   wrongAnswerToRemote,
   triviaToRemote,
   truthMeterToRemote,
@@ -27,6 +29,13 @@ import { TRAITRE_MIN_PLAYERS } from "../../data/traitre.js";
 import { requireMinLobbyPlayers } from "./gameLaunchGuard.js";
 import { defaultSpeedVotePrepSession } from "./speedVoteSession.js";
 import { defaultClutchPrepSession } from "./clutchSession.js";
+import { defaultHoldUpPrepSession } from "./holdUpSession.js";
+import { defaultBunkerPrepSession } from "./bunkerSession.js";
+import {
+  isPremiumHostPackError,
+  openPremiumGameOffer,
+  requirePremiumGameAccess,
+} from "./premiumGames.js";
 import { defaultDrawItPrepSession, drawItToRemote } from "./drawItSession.js";
 import { defaultWrongAnswerPrepSession } from "./wrongAnswerSession.js";
 import { defaultTriviaPrepSession } from "./triviaSession.js";
@@ -197,6 +206,11 @@ async function commitPrepSessionLaunch({
   } catch (e) {
     console.warn(`REVEAL launch ${logLabel}:`, e);
     saveStatePatch(previousPatch);
+    // Hold Up / Bunker : le serveur refuse si l'hôte n'a pas Maître de soirée.
+    if (isPremiumHostPackError(e)) {
+      await openPremiumGameOffer(gameId);
+      return;
+    }
     await showAppAlert(e.message || alertFallback, {
       title: alertTitle,
       icon: "⚠️",
@@ -278,6 +292,55 @@ export async function launchClutchPrep() {
     alertTitle: "Clutch",
     alertFallback: "Impossible de lancer Clutch.",
     logLabel: "Clutch",
+  });
+}
+
+/** Hold Up / Bunker : réservés à l'hôte Maître de soirée, jouables en ligne uniquement. */
+async function launchPremiumPartyPrep({ gameId, screen, stateKey, remoteKey, session, toRemote, title }) {
+  if (!(await assertNoActiveChatRoulette({ sessionGameId: gameId }))) return;
+  if (!isGameSyncActive()) {
+    await showAppAlert(`${title} se joue en ligne, chacun sur son téléphone.`, {
+      title,
+      icon: "📡",
+    });
+    return;
+  }
+  // Verrou d'abord : un invité voit l'offre (et pourquoi) au lieu de la reprise d'hôte.
+  if (!(await requirePremiumGameAccess(gameId))) return;
+  if (!(await requireHostToLaunch(gameId))) return;
+
+  await commitPrepSessionLaunch({
+    statePatch: { [stateKey]: session },
+    gameId,
+    screen,
+    remoteState: { [remoteKey]: toRemote(session) },
+    alertTitle: title,
+    alertFallback: `Impossible de lancer ${title}.`,
+    logLabel: title,
+  });
+}
+
+export async function launchHoldUpPrep() {
+  await launchPremiumPartyPrep({
+    gameId: "holdup",
+    screen: "holdup-prep",
+    stateKey: "holdUpGame",
+    remoteKey: "holdUp",
+    session: defaultHoldUpPrepSession(),
+    toRemote: holdUpToRemote,
+    title: "Hold Up",
+  });
+}
+
+export async function launchBunkerPrep() {
+  await launchPremiumPartyPrep({
+    gameId: "bunker",
+    screen: "bunker-prep",
+    stateKey: "bunkerGame",
+    remoteKey: "bunker",
+    session: defaultBunkerPrepSession(),
+    toRemote: bunkerToRemote,
+    title: "Bunker",
   });
 }
 
@@ -649,6 +712,8 @@ const RESTART_HANDLERS = {
   hottake: launchHotTakePrep,
   speedvote: launchSpeedVotePrep,
   clutch: launchClutchPrep,
+  holdup: launchHoldUpPrep,
+  bunker: launchBunkerPrep,
   drawit: launchDrawItPrep,
   wronganswer: launchWrongAnswerPrep,
   trivia: launchTriviaPrep,

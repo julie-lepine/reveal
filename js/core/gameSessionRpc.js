@@ -480,3 +480,87 @@ export async function rpcUndoDrawItErase({
   if (error) throw error;
   return asSessionRow(data);
 }
+
+/* FEATURE-HOLDUP-BUNKER : manches arbitrées par le serveur (bombe / choix secrets). */
+async function rpcPartyGame(name, params) {
+  requireClient();
+  const { data, error } = await supabase.rpc(name, params);
+  if (error) throw error;
+  return asSessionRow(data);
+}
+
+export function rpcHoldUpSetHold({ lobbyId, runId, roundIdx, hold }) {
+  return rpcPartyGame("holdup_set_hold", {
+    p_lobby_id: lobbyId,
+    p_run_id: runId,
+    p_round_idx: roundIdx,
+    p_hold: Boolean(hold),
+  });
+}
+
+export function rpcHoldUpForceStart({ lobbyId, runId, roundIdx }) {
+  return rpcPartyGame("holdup_force_start", {
+    p_lobby_id: lobbyId,
+    p_run_id: runId,
+    p_round_idx: roundIdx,
+  });
+}
+
+export function rpcHoldUpRelease({ lobbyId, runId, roundIdx, claimMs }) {
+  return rpcPartyGame("holdup_release", {
+    p_lobby_id: lobbyId,
+    p_run_id: runId,
+    p_round_idx: roundIdx,
+    p_claim_ms: Math.max(0, Math.round(Number(claimMs) || 0)),
+  });
+}
+
+export function rpcHoldUpResolveRound({ lobbyId, runId, roundIdx }) {
+  return rpcPartyGame("holdup_resolve_round", {
+    p_lobby_id: lobbyId,
+    p_run_id: runId,
+    p_round_idx: roundIdx,
+  });
+}
+
+export function rpcHoldUpStartRound({ lobbyId, runId, roundIdx }) {
+  return rpcPartyGame("holdup_start_round", {
+    p_lobby_id: lobbyId,
+    p_run_id: runId,
+    p_round_idx: roundIdx,
+  });
+}
+
+export function rpcHoldUpFinalizeScores({ lobbyId }) {
+  return rpcPartyGame("holdup_finalize_scores", { p_lobby_id: lobbyId });
+}
+
+export function rpcBunkerSubmitPick({ lobbyId, runId, roundIdx, hide, aim }) {
+  return rpcPartyGame("bunker_submit_pick", {
+    p_lobby_id: lobbyId,
+    p_run_id: runId,
+    p_round_idx: roundIdx,
+    p_hide: Number.isInteger(hide) ? hide : null,
+    p_aim: Number.isInteger(aim) ? aim : null,
+  });
+}
+
+export function rpcBunkerRevealRound({ lobbyId, runId, roundIdx }) {
+  return rpcPartyGame("bunker_reveal_round", {
+    p_lobby_id: lobbyId,
+    p_run_id: runId,
+    p_round_idx: roundIdx,
+  });
+}
+
+export function rpcBunkerStartRound({ lobbyId, runId, roundIdx }) {
+  return rpcPartyGame("bunker_start_round", {
+    p_lobby_id: lobbyId,
+    p_run_id: runId,
+    p_round_idx: roundIdx,
+  });
+}
+
+export function rpcBunkerFinalizeScores({ lobbyId }) {
+  return rpcPartyGame("bunker_finalize_scores", { p_lobby_id: lobbyId });
+}

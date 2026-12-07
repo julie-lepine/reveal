@@ -15,11 +15,17 @@ function hostPriceForUser(user) {
   return { amount: "9,99", euros: 9.99 };
 }
 
-const HOST_FEATURES = [
+export const HOST_FEATURES = [
+  "2 jeux en plus : Hold Up et Bunker",
   "14 joueurs dans le lobby (toi + 13)",
   "Tout Signature : ton profil, pas un pseudo générique",
   "Plus de pub, sur tous tes appareils",
 ];
+
+/** Prix affiché du pack pour ce compte (plein tarif ou montant « de plus »). */
+export function hostPackPriceLabel(user = getState().user || {}) {
+  return `${hostPriceForUser(user).amount} €`;
+}
 
 /** Carte Menu → Forfaits (Maître de soirée 9,99 €). */
 export function hostPackSettingsCardHtml() {

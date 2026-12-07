@@ -8,6 +8,7 @@
  * tant que `isChatRouletteActive` est vrai.
  */
 import { GAMES_AVAILABLE } from "../../data/games.js";
+import { filterUnlockedCatalogGames } from "./premiumGames.js";
 import { createActionLock } from "./actionLock.js";
 import {
   CHAT_ROULETTE_STATE_KEY,
@@ -168,7 +169,8 @@ function currentEligibleGames() {
   const row = getCachedGameSession();
   const last = getLastGame();
   return resolveEligibleCatalogGames({
-    games: GAMES_AVAILABLE,
+    // Jeux Maître de soirée exclus tant que l'hôte n'a pas le pack.
+    games: filterUnlockedCatalogGames(GAMES_AVAILABLE),
     playerCount: getLobbyParticipants().length,
     sessionGameId: row?.game_id ?? null,
     sessionScreen: row?.screen ?? null,
@@ -179,7 +181,8 @@ function currentEligibleGames() {
 
 function poolFromEvent(prev) {
   const fromIds = buildEligibleCatalogGames({
-    games: GAMES_AVAILABLE,
+    // Jeux Maître de soirée exclus tant que l'hôte n'a pas le pack.
+    games: filterUnlockedCatalogGames(GAMES_AVAILABLE),
     playerCount: getLobbyParticipants().length,
     excludeTileIds: [],
   }).filter((g) => (prev?.eligibleTileIds || []).includes(g.id));

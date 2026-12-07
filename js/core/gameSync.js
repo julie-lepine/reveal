@@ -366,6 +366,8 @@ const RESTARTABLE_SESSION_GAME_IDS = new Set([
   "clutch",
   "wronganswer",
   "drawit",
+  "holdup",
+  "bunker",
 ]);
 
 function titleForSessionGameId(gameId) {
@@ -737,6 +739,8 @@ const GAME_SETUP_SCREENS = new Set([
   "clutch-prep",
   "drawit-prep",
   "wronganswer-prep",
+  "holdup-prep",
+  "bunker-prep",
   "guesslie-menu",
   "guesslie-setup",
   "guesslie-wait",
@@ -2790,6 +2794,129 @@ export function drawItFromRemote(remote) {
   };
 }
 
+/* ---------------------------------------------------------------------------
+ * Hold Up / Bunker (FEATURE-HOLDUP-BUNKER) : partie arbitrée par le serveur.
+ * En prépa, l'hôte publie ready + roundCount ; en partie, seules les RPC
+ * holdup_* / bunker_* écrivent l'état de jeu (clés par uid, telles quelles).
+ * ------------------------------------------------------------------------- */
+function partyParticipantsToRemote(participants = []) {
+  if (!Array.isArray(participants)) return [];
+  return participants
+    .map((p) => {
+      if (!p || typeof p !== "object") return null;
+      const userId = p.userId != null ? String(p.userId) : null;
+      if (!userId) return null;
+      return { userId, name: p.name != null ? String(p.name) : "" };
+    })
+    .filter(Boolean);
+}
+
+function plainObject(value) {
+  return value && typeof value === "object" && !Array.isArray(value) ? { ...value } : {};
+}
+
+function plainArray(value) {
+  return Array.isArray(value) ? [...value] : [];
+}
+
+function holdUpPlayFields(src = {}) {
+  return {
+    runId: src.runId || null,
+    participants: partyParticipantsToRemote(src.participants),
+    roundIdx: Number.isInteger(src.roundIdx) ? src.roundIdx : 0,
+    phase: src.phase || null,
+    holds: plainObject(src.holds),
+    holders: plainArray(src.holders).map(String),
+    runStartAt: src.runStartAt || null,
+    released: plainObject(src.released),
+    matchScores: plainObject(src.matchScores),
+    lastRound: src.lastRound && typeof src.lastRound === "object" ? src.lastRound : null,
+    history: plainArray(src.history),
+    roundScored: Boolean(src.roundScored),
+    scoresCommittedRunId: src.scoresCommittedRunId || null,
+  };
+}
+
+export function holdUpToRemote(session = {}) {
+  const base = {
+    ready: mapReadyByUid(session.ready || {}),
+    lobbyStarted: Boolean(session.lobbyStarted),
+    roundCount: session.roundCount ?? 5,
+  };
+  if (!session.lobbyStarted && !session.runId) return base;
+  return { ...base, ...holdUpPlayFields(session) };
+}
+
+export function holdUpFromRemote(remote) {
+  if (!remote) return null;
+  const base = {
+    ready: mapReadyByName(remote.ready || {}),
+    lobbyStarted: Boolean(remote.lobbyStarted),
+    roundCount: remote.roundCount ?? 5,
+  };
+  if (!remote.lobbyStarted && !remote.runId) return base;
+  return { ...base, ...holdUpPlayFields(remote) };
+}
+
+function bunkerPlayFields(src = {}) {
+  return {
+    runId: src.runId || null,
+    participants: partyParticipantsToRemote(src.participants),
+    roundIdx: Number.isInteger(src.roundIdx) ? src.roundIdx : -1,
+    phase: src.phase || null,
+    alive: plainObject(src.alive),
+    cells: Number(src.cells) || null,
+    roundStartAt: src.roundStartAt || null,
+    done: plainObject(src.done),
+    matchScores: plainObject(src.matchScores),
+    lastRound: src.lastRound && typeof src.lastRound === "object" ? src.lastRound : null,
+    history: plainArray(src.history),
+    finished: Boolean(src.finished),
+    roundScored: Boolean(src.roundScored),
+    nextCells: Number(src.nextCells) || null,
+    scoresCommittedRunId: src.scoresCommittedRunId || null,
+  };
+}
+
+export function bunkerToRemote(session = {}) {
+  const base = {
+    ready: mapReadyByUid(session.ready || {}),
+    lobbyStarted: Boolean(session.lobbyStarted),
+    roundCount: session.roundCount ?? 5,
+  };
+  if (!session.lobbyStarted && !session.runId) return base;
+  return { ...base, ...bunkerPlayFields(session) };
+}
+
+export function bunkerFromRemote(remote) {
+  if (!remote) return null;
+  const base = {
+    ready: mapReadyByName(remote.ready || {}),
+    lobbyStarted: Boolean(remote.lobbyStarted),
+    roundCount: remote.roundCount ?? 5,
+  };
+  if (!remote.lobbyStarted && !remote.runId) return base;
+  return { ...base, ...bunkerPlayFields(remote) };
+}
+
+/** Signature de jeu (détection de changement à l'application d'une session). */
+function partyPlaySignature(session) {
+  if (!session) return "";
+  const { ready, serverTimeAtSync, clientTimeAtSyncMs, ...rest } = session;
+  return JSON.stringify(rest);
+}
+
+/** Prépa : ready fusionné ; partie : le serveur fait foi (champs de jeu remplacés). */
+function mergePartyGamePatchState(cur, inc, { mergeReadyUid }) {
+  if (!cur) return inc;
+  if (!inc) return cur;
+  if (isReadyOnlyGamePatch(inc)) {
+    return { ...cur, ready: mergeReadyUid(cur, inc) };
+  }
+  return { ...cur, ...inc, ready: mergeReadyUid(cur, inc) };
+}
+
+
 export function speedVoteFromRemote(remote) {
   if (!remote) return null;
   const votes = {};
@@ -3508,6 +3635,8 @@ function eveningStateToRemote() {
       liesFound: stats.liesFound || 0,
       liesTotal: stats.liesTotal || 0,
       tierNightsPlayed: stats.tierNightsPlayed || 0,
+      holdUpsPlayed: stats.holdUpsPlayed || 0,
+      bunkersPlayed: stats.bunkersPlayed || 0,
     },
     lastGame: lastGame ? { ...lastGame } : null,
     lastTierName: tierNightGame?.listName || null,
@@ -3886,6 +4015,8 @@ export function applyRemoteSession(row, { epoch = null } = {}) {
   const prevDiFound = JSON.stringify(getState().drawItGame?.foundOrder || []);
   const prevDiCustomWords = JSON.stringify(getState().drawItGame?.customWords || []);
   const prevTmVotes = JSON.stringify(getState().truthMeterGame?.votes || {});
+  const prevHuSig = partyPlaySignature(getState().holdUpGame);
+  const prevBkSig = partyPlaySignature(getState().bunkerGame);
   const prevTierNightRunId = getState().tierNightGame?.runId ?? null;
   const prevTierNightRecaps = JSON.stringify(getState().tierNightGame?.recaps || []);
   const prevTierNightLiveRunId = getState().tierNightLiveGame?.runId ?? null;
@@ -3911,6 +4042,20 @@ export function applyRemoteSession(row, { epoch = null } = {}) {
       ...nextDrawItClockSync(local, row.updated_at),
     };
     patch.drawItGame = local ? mergeDrawItGameLocal(local, remote) : remote;
+  }
+  if (st.holdUp) {
+    const local = getState().holdUpGame;
+    patch.holdUpGame = {
+      ...holdUpFromRemote(st.holdUp),
+      ...nextDrawItClockSync(local, row.updated_at),
+    };
+  }
+  if (st.bunker) {
+    const local = getState().bunkerGame;
+    patch.bunkerGame = {
+      ...bunkerFromRemote(st.bunker),
+      ...nextDrawItClockSync(local, row.updated_at),
+    };
   }
   if (st.clutch) {
     const remote = clutchFromRemote(st.clutch);
@@ -4148,6 +4293,10 @@ export function applyRemoteSession(row, { epoch = null } = {}) {
       JSON.stringify(patch.drawItGame.foundOrder || []) !== prevDiFound ||
       JSON.stringify(patch.drawItGame.customWords || []) !== prevDiCustomWords);
 
+  const partyPlayChanged =
+    (patch.holdUpGame && partyPlaySignature(patch.holdUpGame) !== prevHuSig) ||
+    (patch.bunkerGame && partyPlaySignature(patch.bunkerGame) !== prevBkSig);
+
   const truthMeterPlayChanged =
     patch.truthMeterGame &&
     ((patch.truthMeterGame.phase ?? null) !== (getState().truthMeterGame?.phase ?? null) ||
@@ -4179,6 +4328,7 @@ export function applyRemoteSession(row, { epoch = null } = {}) {
       hotTakePlayChanged ||
       speedVotePlayChanged ||
       drawItPlayChanged ||
+      partyPlayChanged ||
       truthMeterPlayChanged ||
       wrongAnswerPlayChanged ||
       tierNightPlayChanged ||
@@ -4439,6 +4589,8 @@ function resolveActivePlayScreen(st, gid, declared) {
   if (st.hotTake?.lobbyStarted) return "hottake";
   if (st.speedVote?.lobbyStarted) return "speedvote";
   if (st.drawIt?.lobbyStarted) return "drawit";
+  if (st.holdUp?.lobbyStarted) return "holdup";
+  if (st.bunker?.lobbyStarted) return "bunker";
   if (st.clutch?.lobbyStarted) return "clutch";
   if (st.wrongAnswer?.lobbyStarted) return "wronganswer";
   if (st.traitre?.lobbyStarted) {
@@ -4567,6 +4719,12 @@ export function getEffectiveSessionScreen(row) {
   }
   if (st.clutch) {
     if (gid === "clutch" || declared === "clutch-prep") return "clutch-prep";
+  }
+  if (st.holdUp) {
+    if (gid === "holdup" || declared === "holdup-prep") return "holdup-prep";
+  }
+  if (st.bunker) {
+    if (gid === "bunker" || declared === "bunker-prep") return "bunker-prep";
   }
   if (st.wrongAnswer) {
     if (gid === "wronganswer" || declared === "wronganswer-prep") return "wronganswer-prep";
@@ -4928,6 +5086,8 @@ const GAME_PLAY_STATE_KEYS = new Set([
   "tierNight",
   "tierNightLive",
   "drawIt",
+  "holdUp",
+  "bunker",
 ]);
 
 function isEveningScoresOnlyMerge(stateMerge) {
@@ -5721,6 +5881,16 @@ async function patchGameStateInner(
         })
       : incDi;
   }
+  if (mergePayload.holdUp) {
+    nextState.holdUp = mergePartyGamePatchState(current.holdUp, mergePayload.holdUp, {
+      mergeReadyUid: mergeRemoteReadyUid,
+    });
+  }
+  if (mergePayload.bunker) {
+    nextState.bunker = mergePartyGamePatchState(current.bunker, mergePayload.bunker, {
+      mergeReadyUid: mergeRemoteReadyUid,
+    });
+  }
   if (mergePayload.tierNightLive) {
     const curTl = current.tierNightLive;
     const incTl = mergePayload.tierNightLive;
@@ -6118,6 +6288,8 @@ function deactivatePlayFlagsInSessionState(state = {}) {
     "tierNight",
     "tierNightLive",
     "drawIt",
+    "holdUp",
+    "bunker",
   ];
   lobbyStartedGames.forEach((key) => {
     if (st[key] && typeof st[key] === "object") {
@@ -6392,6 +6564,24 @@ export async function syncDrawItSession(extra = {}, patchOpts = {}) {
   saveStatePatch({ drawItGame: session });
   if (!isGameSyncActive()) return session;
   await patchGameState({ drawIt: drawItToRemote(session) }, patchOpts);
+  return session;
+}
+
+/** Prépa uniquement (ready / manches) : en partie, seules les RPC écrivent. */
+export async function syncHoldUpSession(extra = {}, patchOpts = {}) {
+  const session = { ...getState().holdUpGame, ...extra };
+  saveStatePatch({ holdUpGame: session });
+  if (!isGameSyncActive()) return session;
+  await patchGameState({ holdUp: holdUpToRemote(session) }, patchOpts);
+  return session;
+}
+
+/** Prépa uniquement (ready / manches) : en partie, seules les RPC écrivent. */
+export async function syncBunkerSession(extra = {}, patchOpts = {}) {
+  const session = { ...getState().bunkerGame, ...extra };
+  saveStatePatch({ bunkerGame: session });
+  if (!isGameSyncActive()) return session;
+  await patchGameState({ bunker: bunkerToRemote(session) }, patchOpts);
   return session;
 }
 

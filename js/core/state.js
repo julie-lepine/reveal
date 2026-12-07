@@ -116,6 +116,8 @@ const defaultState = () => ({
     liesFound: 0,
     liesTotal: 0,
     tierNightsPlayed: 0,
+    holdUpsPlayed: 0,
+    bunkersPlayed: 0,
   },
   globalStats: defaultGlobalStats(),
   user: defaultUser(),
@@ -191,6 +193,16 @@ const defaultState = () => ({
     selectedCategoryId: "catalog",
     roundCount: 5,
     customWords: [],
+  },
+  holdUpGame: {
+    ready: {},
+    lobbyStarted: false,
+    roundCount: 5,
+  },
+  bunkerGame: {
+    ready: {},
+    lobbyStarted: false,
+    roundCount: 5,
   },
   clutchGame: {
     ready: {},
@@ -419,6 +431,8 @@ function loadState() {
       speedVoteGame: { ...defaultState().speedVoteGame, ...parsed.speedVoteGame },
       drawItGame: { ...defaultState().drawItGame, ...parsed.drawItGame },
       clutchGame: { ...defaultState().clutchGame, ...parsed.clutchGame },
+      holdUpGame: { ...defaultState().holdUpGame, ...parsed.holdUpGame },
+      bunkerGame: { ...defaultState().bunkerGame, ...parsed.bunkerGame },
       wrongAnswerGame: { ...defaultState().wrongAnswerGame, ...parsed.wrongAnswerGame },
       traitreGame: { ...defaultState().traitreGame, ...parsed.traitreGame },
       truthMeterGame: { ...defaultState().truthMeterGame, ...parsed.truthMeterGame },
@@ -982,6 +996,17 @@ export function renameLocalPlayer(newName) {
     }
   }
 
+  // Hold Up / Bunker : jeu indexé par uid ; seuls « prêt » et les pseudos du snapshot bougent.
+  for (const party of [state.holdUpGame, state.bunkerGame]) {
+    if (!party) continue;
+    if (party.ready) party.ready = mergeKeyedRecord(party.ready, oldName, trimmed, "or");
+    if (Array.isArray(party.participants)) {
+      party.participants = party.participants.map((p) =>
+        p && typeof p === "object" && p.name === oldName ? { ...p, name: trimmed } : p
+      );
+    }
+  }
+
   const wa = state.wrongAnswerGame;
   if (wa) {
     if (wa.ready) wa.ready = mergeKeyedRecord(wa.ready, oldName, trimmed, "or");
@@ -1179,6 +1204,8 @@ export function defaultEveningStats() {
     triviaGamesPlayed: 0,
     traitreGamesPlayed: 0,
     guessLieGamesPlayed: 0,
+    holdUpsPlayed: 0,
+    bunkersPlayed: 0,
   };
 }
 
@@ -1215,7 +1242,9 @@ export function hasEveningStatsActivity() {
     (s.dilemmasPlayed || 0) > 0 ||
     (s.liesTotal || 0) > 0 ||
     (s.tierNightsPlayed || 0) > 0 ||
-    (s.guessLieGamesPlayed || 0) > 0
+    (s.guessLieGamesPlayed || 0) > 0 ||
+    (s.holdUpsPlayed || 0) > 0 ||
+    (s.bunkersPlayed || 0) > 0
   );
 }
 
@@ -1249,6 +1278,8 @@ export function resetGameSessionsOnly() {
     speedVoteGame: { ...base.speedVoteGame },
     drawItGame: { ...base.drawItGame },
     clutchGame: { ...base.clutchGame },
+    holdUpGame: { ...base.holdUpGame },
+    bunkerGame: { ...base.bunkerGame },
     wrongAnswerGame: { ...base.wrongAnswerGame },
     traitreGame: { ...base.traitreGame },
     truthMeterGame: { ...base.truthMeterGame },

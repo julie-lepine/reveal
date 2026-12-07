@@ -18,6 +18,8 @@ export const SESSION_GAME_ID_TO_TILE = {
   clutch: "clutch-prep",
   drawit: "drawit-prep",
   wronganswer: "wronganswer-prep",
+  holdup: "holdup-prep",
+  bunker: "bunker-prep",
 };
 
 /** Inverse catalogue tile → game_id session (FEATURE-CHAT-03 / launchCatalogGame). */

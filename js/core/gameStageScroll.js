@@ -18,6 +18,8 @@ export const GAME_SCREEN_STATE_KEYS = Object.freeze({
   hottake: "hotTakeGame",
   speedvote: "speedVoteGame",
   clutch: "clutchGame",
+  holdup: "holdUpGame",
+  bunker: "bunkerGame",
   drawit: "drawItGame",
   wronganswer: "wrongAnswerGame",
   truthmeter: "truthMeterGame",

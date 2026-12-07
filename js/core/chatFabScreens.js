@@ -7,6 +7,8 @@ export const CHAT_FAB_ALLOWED_SCREENS = new Set([
   "hottake-prep",
   "speedvote-prep",
   "clutch-prep",
+  "holdup-prep",
+  "bunker-prep",
   "drawit-prep",
   "wronganswer-prep",
   "truthmeter-prep",

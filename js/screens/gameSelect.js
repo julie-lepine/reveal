@@ -27,6 +27,8 @@ import { getLobby, hasActiveLobby } from "../core/lobby.js";
 import { clientMayOfferHostClaim } from "../core/hostClaimOffer.js";
 import { reclaimHostCtaHtml } from "../core/reclaimHostCta.js";
 import { getLastGame, getState } from "../core/state.js";
+import { isPremiumTileLocked, salonHasHostPack } from "../core/premiumGames.js";
+import { PACK_HOST_LABEL } from "../config/premiumPacks.js";
 import { isAdFree } from "../core/entitlements.js";
 import { adFreeHubCardHtml } from "../core/adFreeUi.js";
 import { arch03LiveLog } from "../core/presenceUiLive.js";
@@ -42,6 +44,8 @@ import {
   launchTraitrePrep,
   launchSpeedVotePrep,
   launchClutchPrep,
+  launchHoldUpPrep,
+  launchBunkerPrep,
   launchDrawItPrep,
   launchWrongAnswerPrep,
   launchTriviaPrep,
@@ -121,6 +125,8 @@ function eveningRecapHtml(recap) {
       : "",
     recap.dilemmas > 0 ? recapStatHtml("dilemma", recap.dilemmas, plural(recap.dilemmas, "Dilemma")) : "",
     recap.tierNights > 0 ? recapStatHtml("tier", recap.tierNights, plural(recap.tierNights, "tier list")) : "",
+    recap.holdUps > 0 ? recapStatHtml("holdup", recap.holdUps, "Hold Up") : "",
+    recap.bunkers > 0 ? recapStatHtml("bunker", recap.bunkers, "Bunker") : "",
   ]
     .filter(Boolean)
     .join("");
@@ -164,6 +170,8 @@ export function buildGameSelectHandlers() {
     "traitre-prep": launchTraitrePrep,
     "speedvote-prep": launchSpeedVotePrep,
     "clutch-prep": launchClutchPrep,
+    "holdup-prep": launchHoldUpPrep,
+    "bunker-prep": launchBunkerPrep,
     "drawit-prep": launchDrawItPrep,
     "wronganswer-prep": launchWrongAnswerPrep,
     "trivia-prep": launchTriviaPrep,
@@ -201,13 +209,19 @@ function gameTileMarkup(g) {
       </div>`;
   }
 
+  // Hold Up / Bunker : visibles par tous, verrou tant que l'hôte n'a pas Maître de soirée.
+  const locked = isPremiumTileLocked(g.id);
+  const premiumBadge = g.premium
+    ? `<span class="badge badge--premium${locked ? " badge--premium-locked" : ""}">${locked ? "🔒" : "👑"} ${escapeHtml(PACK_HOST_LABEL)}</span>`
+    : "";
   return `
     <div class="game-tile-cell">
-      <button type="button" class="game-tile ${escapeHtml(g.cssClass)}" data-nav="${escapeHtml(g.id)}">
+      <button type="button" class="game-tile ${escapeHtml(g.cssClass)}${locked ? " game-tile--locked" : ""}" data-nav="${escapeHtml(g.id)}"${locked ? ` aria-label="${escapeHtml(g.title)} - réservé à ${escapeHtml(PACK_HOST_LABEL)}"` : ""}>
         ${visual}
         <div class="game-tile__text">
           <span class="game-tile__title">${escapeHtml(g.title)}</span>
           <span class="game-tile__desc">${escapeHtml(g.desc)}</span>
+          ${premiumBadge}
         </div>
       </button>
       ${rulesKey ? rulesIconButtonHtml(rulesKey) : ""}
@@ -253,6 +267,9 @@ function gameSelectRenderSnapshot() {
     cs: recap.consensusGames,
     dl: recap.dilemmas,
     tn: recap.tierNights,
+    hu: recap.holdUps,
+    bk: recap.bunkers,
+    premium: salonHasHostPack(),
     lastGame: getLastGame()?.gameId ?? null,
     resume,
     adFree: isAdFree(),
