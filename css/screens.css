@@ -274,6 +274,19 @@ body[data-screen="home"] .lobby-actions__intro{ margin:28px 0 14px; }
   min-height:var(--touch-min);
   margin-top:-4px;
 }
+/* Hold Up, Bunker : le bandeau est dans une zone mise à jour à part (#hu-header,
+   #bk-header), vide avant la 1re manche. Elle réserve la hauteur du bouton retour,
+   sinon le titre remontait contre lui. */
+.page:has(.back) .container > #hu-header:first-child,
+.page:has(.back) .container > #bk-header:first-child{
+  min-height:var(--touch-min);
+  margin-top:-4px;
+}
+.page:has(.back) .container > #hu-header:first-child > .game-header,
+.page:has(.back) .container > #bk-header:first-child > .game-header{
+  min-height:var(--touch-min);
+  padding-left:calc(var(--touch-min) + 12px);
+}
 
 .game-title--play{ margin:24px 0 var(--sp-3); }
 
@@ -2360,28 +2373,51 @@ body[data-screen="lobby"] .page:has(.back) .container > .lobby-head:first-child{
   white-space:nowrap;
   pointer-events:none;
 }
-/* Cadenas : voile sombre sur tout le logo, libellé centré. */
+/* Cadenas : voile sombre sur tout le logo, cadenas au-dessus, libellé en Anton. */
 .game-tile__premium-lock{
   inset:3.5px;
+  flex-direction:column;
+  gap:2px;
   border-radius:16px;
   background:rgba(9,10,26,.35);
-  font-size:12px;
-  text-shadow:0 1px 4px rgba(0,0,0,.6);
+  text-shadow:0 1px 6px rgba(0,0,0,.7);
 }
-/* Débloqué : petite pastille or en bas du logo. */
+.game-tile__premium-lock-icon{ font-size:22px; line-height:1; }
+.game-tile__premium-lock-label{
+  font-family:var(--font-display);
+  font-weight:400;
+  font-size:17px;
+  line-height:1.05;
+  letter-spacing:.02em;
+  text-transform:uppercase;
+  transform:skewX(var(--display-skew));
+}
+/* Débloqué : petite pastille or en bas du logo (Anton aussi). */
 .game-tile__premium-crown{
   left:50%;
   bottom:8px;
   transform:translateX(-50%);
-  font-size:9.5px;
-  letter-spacing:.03em;
+  font-family:var(--font-display);
+  font-weight:400;
+  font-size:11px;
+  letter-spacing:.04em;
+  text-transform:uppercase;
   color:var(--color-gold);
   background:rgba(9,10,26,.78);
   border:1px solid rgba(251,191,36,.45);
   padding:2px 8px;
   border-radius:var(--r-pill, 50px);
 }
-/* Écran d'offre d'un jeu Maître de soirée. */
+
+/* Écran d'offre d'un jeu Maître de soirée. Le kicker est le 1er élément : il démarre
+   à droite du bouton retour, à sa hauteur (comme les titres d'écran). */
+body[data-screen="premium-game"] .page:has(.back) .container > .kicker:first-child{
+  padding-left:calc(var(--touch-min) + 12px);
+  min-height:var(--touch-min);
+  display:flex;
+  align-items:center;
+  margin-bottom:var(--sp-2, 8px);
+}
 .premium-game{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:.5rem; margin:.5rem 0 1rem; }
 .premium-game__visual{ width:132px; }
 .premium-game__visual .game-tile__logo-wrap{ width:132px; height:132px; }
@@ -2418,6 +2454,17 @@ body[data-screen="lobby"] .page:has(.back) .container > .lobby-head:first-child{
   font-weight:700;
   animation:party-pop .25s ease-out;
 }
+/* Avatar à la taille de la pastille : sans règle, il gardait ses 54 px (et sa
+   marge négative de pile d'avatars) et débordait du bloc. */
+.party-chip .avatar{
+  flex:none;
+  width:26px;
+  height:26px;
+  margin:0;
+  font-size:14px;
+  border-width:2px;
+}
+.party-chip .avatar.signature-ring{ box-shadow:0 0 0 1.5px #F5D76E; }
 .party-chip__name{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .party-chip__suffix{ font-variant-numeric:tabular-nums; }
 .party-chip--on{ border-color:rgba(var(--secondary-soft-rgb),.6); background:rgba(var(--secondary-rgb),.18); }
@@ -2445,6 +2492,8 @@ body[data-screen="lobby"] .page:has(.back) .container > .lobby-head:first-child{
 .party-ranking__name{ flex:1; min-width:0; }
 .party-ranking__score{ font-weight:800; font-variant-numeric:tabular-nums; }
 @keyframes party-rank-in{ from{ opacity:0; transform:translateY(14px) scale(.96); } to{ opacity:1; transform:none; } }
+/* Écran redessiné (sync) après la révélation : lignes posées, sans rejouer l'animation. */
+.party-ranking--static .party-ranking__row{ animation:none; opacity:1; }
 /* Même révélation pour tous les jeux (cumul entre manches, podium des résultats). */
 .rank-reveal{
   opacity:0;
@@ -2618,13 +2667,23 @@ body[data-screen="lobby"] .page:has(.back) .container > .lobby-head:first-child{
 }
 .bunker-cell:active:not(:disabled){ transform:scale(.95); }
 .bunker-cell:disabled{ cursor:default; }
-.bunker-cell__label{ font-family:var(--font-display); font-weight:400; font-size:20px; opacity:.7; }
+.bunker-cell__label{ font-family:var(--font-display); font-weight:400; font-size:clamp(24px, 8vw, 34px); line-height:1; opacity:.9; }
+/* Case occupée (noms, tirs) : le numéro se fait plus discret pour laisser la place. */
+.bunker-cell:has(.bunker-cell__who) .bunker-cell__label,
+.bunker-cell:has(.bunker-cell__shots) .bunker-cell__label{ font-size:clamp(18px, 5.5vw, 24px); }
 .bunker-cell__mark{ font-size:20px; line-height:1; }
 .bunker-cell--hide{ border-color:var(--color-cyan); background:rgba(34,211,238,.16); }
 .bunker-cell--aim{ border-color:var(--color-primary); background:rgba(var(--primary-rgb),.16); }
 .bunker-cell--hide.bunker-cell--aim{ background:linear-gradient(135deg, rgba(34,211,238,.2), rgba(var(--primary-rgb),.2)); }
-.bunker-cell--targeted{ border-color:rgba(var(--primary-rgb),.65); animation:party-pop .3s ease-out; }
-.bunker-cell--hit{ background:rgba(255,107,107,.28); border-color:var(--color-danger); animation:holdup-shake .45s ease-out; }
+.bunker-cell--targeted{ border-color:rgba(var(--primary-rgb),.65); }
+/* Bombe tombée : une lueur qui monte une fois, sans secousse (la grille se met à jour
+   en continu, une secousse rejouée faisait tressauter tout le plateau). */
+.bunker-cell--hit{ background:rgba(255,107,107,.28); border-color:var(--color-danger); animation:bunker-hit-glow .6s ease-out both; }
+@keyframes bunker-hit-glow{
+  0%{ box-shadow:0 0 0 0 rgba(255,107,107,0); background:rgba(255,107,107,.08); }
+  45%{ box-shadow:0 0 0 4px rgba(255,107,107,.45); background:rgba(255,107,107,.4); }
+  100%{ box-shadow:0 0 0 0 rgba(255,107,107,0); background:rgba(255,107,107,.28); }
+}
 .bunker-cell__shots{ font-size:14px; line-height:1; }
 .bunker-cell__who{ display:flex; flex-direction:column; align-items:center; gap:1px; max-width:100%; }
 .bunker-cell__name{
@@ -2634,8 +2693,9 @@ body[data-screen="lobby"] .page:has(.back) .container > .lobby-head:first-child{
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap;
-  animation:party-pop .25s ease-out;
+  animation:bunker-fade-in .3s ease-out both;
 }
+@keyframes bunker-fade-in{ from{ opacity:0; } to{ opacity:1; } }
 .bunker-cell__name--dead{ color:#ffb4b4; }
 .bunker-summary{ text-align:center; margin:.75rem 0 .5rem; }
 .bunker-actions{ display:flex; gap:8px; }

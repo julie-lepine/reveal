@@ -242,7 +242,7 @@ describe("Petits jeux à votes : verdict raté, message à l'hôte", () => {
     assert.match(fn, /restoreEveningScores\(eveningBefore\);/);
     assert.match(fn, /revealFailed = true;/);
     assert.match(fn, /revealFailed = false;/);
-    assert.match(src, /revealFailed \? `<p class="hint">\$\{escapeHtml\(REVEAL_FAILED_LABEL\)\}<\/p>`/);
+    assert.match(src, /revealFailed \? `<p class="hint">\$\{escapeHtml\(hostFailedLabel\(REVEAL_FAILED_LABEL\)\)\}<\/p>`/);
     assert.match(src, /if \(roundIdx !== prevRound \|\| phase !== "voting"\) revealFailed = false;/);
   });
 
@@ -273,7 +273,7 @@ describe("Truth Meter : révélation ratée sans boucle d'alertes", () => {
   it("plus de fenêtre d'alerte sur l'échec de la révélation", () => {
     const fn = src.slice(src.indexOf("async function transitionToReveal()"), src.indexOf("async function goToReveal()"));
     assert.doesNotMatch(fn, /showAppAlert/);
-    assert.match(fn, /revealFailedMessage = mapped\?\.message \|\| REVEAL_FAILED_LABEL;/);
+    assert.match(fn, /revealFailedMessage = mapped\?\.message \|\| hostFailedLabel\(REVEAL_FAILED_LABEL\);/);
     assert.match(fn, /revealFailedMessage = null;/);
   });
 

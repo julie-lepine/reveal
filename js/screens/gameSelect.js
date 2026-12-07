@@ -214,7 +214,7 @@ function gameTileMarkup(g) {
   const locked = isPremiumTileLocked(g.id);
   const premiumOverlay = g.premium
     ? locked
-      ? `<span class="game-tile__premium-lock" aria-hidden="true">🔒 ${escapeHtml(PACK_HOST_LABEL)}</span>`
+      ? `<span class="game-tile__premium-lock" aria-hidden="true"><span class="game-tile__premium-lock-icon">🔒</span><span class="game-tile__premium-lock-label">${escapeHtml(PACK_HOST_LABEL)}</span></span>`
       : `<span class="game-tile__premium-crown" aria-hidden="true">👑 ${escapeHtml(PACK_HOST_LABEL)}</span>`
     : "";
   const tileVisual = premiumOverlay ? gameTileVisualHtml(g, { overlayHtml: premiumOverlay }) : visual;

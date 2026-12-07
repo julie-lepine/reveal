@@ -26,6 +26,8 @@ import {
   NEXT_ROUND_FAILED_LABEL,
   POST_GAME_FINISH_FAILED_LABEL,
   REVEAL_FAILED_LABEL,
+  hostFailedLabel,
+  noteHostActionError,
 } from "../core/postGameFinish.js";
 import { getLobbyParticipants } from "../core/lobby.js";
 import { getActivePlayers } from "../core/players.js";
@@ -53,6 +55,8 @@ import {
 } from "../core/gameSync.js";
 import { arch03AhLogSkipDecision } from "../core/arch03ActingHostDebug.js";
 import { watchLobbyDepartures } from "../core/lobbyDepartureWatch.js";
+import { serializeLastGameStandings } from "../core/lastGamePodium.js";
+import { currentGameStandings } from "../core/gameScores.js";
 
 export function mountSpeedVote(app) {
   if (!requireLobbyPlay()) return null;
@@ -199,6 +203,7 @@ export function mountSpeedVote(app) {
       if (getSpeedVoteSession().phase !== "reveal") {
         restoreEveningScores(eveningBefore);
         takeScored = Boolean(getSpeedVoteSession().roundScored);
+        noteHostActionError(err);
         revealFailed = true;
       }
       if (mount.isMounted() && mount.isCurrentMount()) render();
@@ -302,11 +307,11 @@ export function mountSpeedVote(app) {
           ${roundIdx < QUESTIONS.length - 1 ? "Prochaine question →" : "Voir les résultats →"}
         </button>${
               nextRoundFailed
-                ? `<p class="hint">${escapeHtml(NEXT_ROUND_FAILED_LABEL)}</p>`
+                ? `<p class="hint">${escapeHtml(hostFailedLabel(NEXT_ROUND_FAILED_LABEL))}</p>`
                 : ""
             }${
               finishFailed
-                ? `<p class="hint">${escapeHtml(POST_GAME_FINISH_FAILED_LABEL)}</p>`
+                ? `<p class="hint">${escapeHtml(hostFailedLabel(POST_GAME_FINISH_FAILED_LABEL))}</p>`
                 : ""
             }`
           : `<p class="hint">En attente de l'hôte pour la suite…</p>`
@@ -354,7 +359,7 @@ export function mountSpeedVote(app) {
             ? `<button type="button" class="btn btn-secondary btn--spaced" id="speedvote-force">
                 Révéler maintenant (${votedCount}/${totalPlayers})
               </button>${
-                revealFailed ? `<p class="hint">${escapeHtml(REVEAL_FAILED_LABEL)}</p>` : ""
+                revealFailed ? `<p class="hint">${escapeHtml(hostFailedLabel(REVEAL_FAILED_LABEL))}</p>` : ""
               }`
             : ""
         }`;
@@ -446,6 +451,7 @@ export function mountSpeedVote(app) {
           console.warn("REVEAL speedvote question suivante:", e);
           if (!mount.isMounted()) return;
           if (!mount.isCurrentMount()) return;
+          noteHostActionError(e);
           nextRoundFailed = true;
           syncFromSession();
           render();
@@ -467,6 +473,7 @@ export function mountSpeedVote(app) {
           gameId: "speedvote",
           title: "SpeedVote",
           summary: `${total} manches · derniers gagnants : ${winners}`,
+          standings: serializeLastGameStandings(currentGameStandings("speedvote")),
         });
         if (mp) {
           try {
@@ -479,6 +486,7 @@ export function mountSpeedVote(app) {
             console.warn("REVEAL completeGameSession:", e);
             if (!mount.isMounted()) return;
             if (!mount.isCurrentMount()) return;
+            noteHostActionError(e);
             finishFailed = true;
             render();
           }

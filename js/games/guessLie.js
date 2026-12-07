@@ -33,6 +33,8 @@ import {
   NEXT_ROUND_FAILED_LABEL,
   POST_GAME_FINISH_FAILED_LABEL,
   REVEAL_FAILED_LABEL,
+  hostFailedLabel,
+  noteHostActionError,
 } from "../core/postGameFinish.js";
 import { startRoundWithRollback } from "../core/roundStartRollback.js";
 import { awardGuessLieRound, guessLieLiarWins } from "../core/scoring.js";
@@ -52,6 +54,8 @@ import {
   maybeLogGuessLieGhostDiagnostic,
   resetGuessLieIdentityDebugDedupe,
 } from "../core/guessLieIdentityDebug.js";
+import { serializeLastGameStandings } from "../core/lastGamePodium.js";
+import { currentGameStandings } from "../core/gameScores.js";
 
 function revealFeedbackTitle({ isSubject, myCorrect, liarBonus }) {
   if (isSubject) return liarBonus ? "Mensonge non trouvé 🥳" : "Mensonge trouvé 😭";
@@ -185,6 +189,7 @@ export function mountGuessLie(app) {
       // Vrai hôte : commitGuessLiePlay enregistre « reveal » chez lui AVANT l'envoi.
       // On remet la manche d'avant (celle des invités), sinon il voyait le verdict
       // seul et « Révéler maintenant » ne faisait plus rien.
+      noteHostActionError(err);
       saveStatePatch({ guessLie: gl });
       revealFailed = true;
       throw err;
@@ -323,6 +328,7 @@ export function mountGuessLie(app) {
         gameId: "guesslie",
         title: "Guess The Lie",
         summary: `${rounds.length} manches jouées`,
+        standings: serializeLastGameStandings(currentGameStandings("guesslie")),
       });
       if (mp) {
         try {
@@ -335,6 +341,7 @@ export function mountGuessLie(app) {
           console.warn("REVEAL completeGameSession:", e);
           if (!mount.isMounted()) return;
           if (!mount.isCurrentMount()) return;
+          noteHostActionError(e);
           finishFailed = true;
           render();
         }
@@ -365,6 +372,7 @@ export function mountGuessLie(app) {
         console.warn("REVEAL guesslie manche suivante:", e);
         if (!mount.isMounted()) return;
         if (!mount.isCurrentMount()) return;
+        noteHostActionError(e);
         nextRoundFailed = true;
         render();
         return;
@@ -523,7 +531,7 @@ export function mountGuessLie(app) {
           <button type="button" class="btn btn-secondary btn--spaced" id="guesslie-force">
             Révéler maintenant (${votedCount}/${totalDetectives})
           </button>${
-            revealFailed ? `<p class="hint">${escapeHtml(REVEAL_FAILED_LABEL)}</p>` : ""
+            revealFailed ? `<p class="hint">${escapeHtml(hostFailedLabel(REVEAL_FAILED_LABEL))}</p>` : ""
           }`;
       }
     }
@@ -571,11 +579,11 @@ export function mountGuessLie(app) {
           ${roundIdx >= total - 1 ? "Voir les résultats →" : "Manche suivante →"}
         </button>${
               nextRoundFailed
-                ? `<p class="hint">${escapeHtml(NEXT_ROUND_FAILED_LABEL)}</p>`
+                ? `<p class="hint">${escapeHtml(hostFailedLabel(NEXT_ROUND_FAILED_LABEL))}</p>`
                 : ""
             }${
               finishFailed
-                ? `<p class="hint">${escapeHtml(POST_GAME_FINISH_FAILED_LABEL)}</p>`
+                ? `<p class="hint">${escapeHtml(hostFailedLabel(POST_GAME_FINISH_FAILED_LABEL))}</p>`
                 : ""
             }`
             : `<p class="hint">En attente de l'hôte pour la suite…</p>`

@@ -45,6 +45,8 @@ import {
   NEXT_ROUND_FAILED_LABEL,
   POST_GAME_FINISH_FAILED_LABEL,
   REVEAL_FAILED_LABEL,
+  hostFailedLabel,
+  noteHostActionError,
 } from "../core/postGameFinish.js";
 import { setLobbyPlaying, setLobbyWaiting } from "../core/lobby.js";
 import { requireLobbyPlay } from "../core/gameGuard.js";
@@ -67,6 +69,8 @@ import {
 } from "../core/gameSync.js";
 import { arch03AhLogSkipDecision } from "../core/arch03ActingHostDebug.js";
 
+import { serializeLastGameStandings } from "../core/lastGamePodium.js";
+import { currentGameStandings } from "../core/gameScores.js";
 function sliderBlockHtml({
   id,
   value = 50,
@@ -583,9 +587,10 @@ export function mountTruthMeter(app) {
         } catch (err) {
           const mapped = mapTruthMeterRevealRpcError(err);
           console.warn("REVEAL truthMeter reveal:", mapped);
+          noteHostActionError(err);
           // Message sous « Calcul du TruthMeter… » + bouton « Réessayer », au lieu
           // d'une fenêtre d'alerte relancée en boucle toutes les 0,8 s.
-          revealFailedMessage = mapped?.message || REVEAL_FAILED_LABEL;
+          revealFailedMessage = mapped?.message || hostFailedLabel(REVEAL_FAILED_LABEL);
           if (mount.isMounted() && mount.isCurrentMount()) {
             syncFromSession();
             render();
@@ -860,7 +865,7 @@ export function mountTruthMeter(app) {
           ${roundIdx < total - 1 ? "Joueur suivant →" : "Voir les résultats →"}
         </button>${
               nextRoundFailed
-                ? `<p class="hint">${escapeHtml(NEXT_ROUND_FAILED_LABEL)}</p>`
+                ? `<p class="hint">${escapeHtml(hostFailedLabel(NEXT_ROUND_FAILED_LABEL))}</p>`
                 : ""
             }${finishFailedHtml()}`
             : `<p class="hint">En attente de l'hôte…</p>`
@@ -1045,7 +1050,10 @@ export function mountTruthMeter(app) {
           if (!mount.isCurrentMount()) return;
           if (!res?.ok) {
             // Dernier auteur passé mais fin de partie pas enregistrée : message.
-            if (res?.reason === "complete-failed") finishFailed = true;
+            if (res?.reason === "complete-failed") {
+              noteHostActionError(res.error);
+              finishFailed = true;
+            }
             tm02QaLog("skip-rejected", {
               runId: getTruthMeterSession().runId,
               phase,
@@ -1189,7 +1197,7 @@ export function mountTruthMeter(app) {
 
   /** Message sous le bouton de fin quand la fin de partie n'est pas partie. */
   function finishFailedHtml() {
-    return finishFailed ? `<p class="hint">${escapeHtml(POST_GAME_FINISH_FAILED_LABEL)}</p>` : "";
+    return finishFailed ? `<p class="hint">${escapeHtml(hostFailedLabel(POST_GAME_FINISH_FAILED_LABEL))}</p>` : "";
   }
 
   async function onNextRound() {
@@ -1221,6 +1229,7 @@ export function mountTruthMeter(app) {
             console.warn("REVEAL truthmeter joueur suivant:", e);
             if (!mount.isMounted()) return;
             if (!mount.isCurrentMount()) return;
+            noteHostActionError(e);
             nextRoundFailed = true;
             syncFromSession();
             render();
@@ -1259,6 +1268,7 @@ export function mountTruthMeter(app) {
             // invités) et peut réessayer.
             if (!mount.isMounted()) return;
             if (!mount.isCurrentMount()) return;
+            noteHostActionError(finished.error);
             finishFailed = true;
             render();
           }
@@ -1270,6 +1280,7 @@ export function mountTruthMeter(app) {
             gameId: "truthmeter",
             title: "TruthMeter",
             summary: `${total} manches · dernier verdict ${lastAward?.groupAvg ?? "-"}%`,
+            standings: serializeLastGameStandings(currentGameStandings("truthmeter")),
           });
           setLobbyWaiting();
           navigate("results");

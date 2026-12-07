@@ -30,6 +30,7 @@ import {
   setLastGame,
 } from "../core/state.js";
 import { showAppAlert, showAppConfirm } from "../core/dialog.js";
+import { HOST_ONLY_LABEL, isNotHostError } from "../core/postGameFinish.js";
 import { navigate } from "../core/router.js";
 import { escapeHtml, pageShell } from "../core/ui.js";
 import { gamePlayTitleHtml } from "../core/gameTitle.js";
@@ -53,7 +54,10 @@ import {
 } from "../core/gameSync.js";
 import { renderConsensusQuestion } from "../consensus/ConsensusQuestion.js";
 import { renderConsensusResults } from "../consensus/ConsensusResults.js";
-import { renderConsensusScoreboard } from "../consensus/ConsensusScoreboard.js";
+import {
+  renderConsensusScoreboard,
+  renderConsensusFinalRanking,
+} from "../consensus/ConsensusScoreboard.js";
 import { arch03AhLogSkipDecision } from "../core/arch03ActingHostDebug.js";
 
 function questionKeyOf(session) {
@@ -347,9 +351,9 @@ export function mountConsensus(app) {
     } catch (err) {
       console.warn("Consensus reread:", err);
       if (!mount.isMounted() || !mount.isCurrentMount()) return;
-      await showAppAlert("Vérifie ta connexion réseau et réessaie", {
+      await showAppAlert(isNotHostError(err) ? HOST_ONLY_LABEL : "Vérifie ta connexion réseau et réessaie", {
         title: "Partie",
-        icon: "📡",
+        icon: isNotHostError(err) ? "👑" : "📡",
       });
       return;
     }
@@ -998,9 +1002,9 @@ export function mountConsensus(app) {
         } catch (err) {
           console.warn("Consensus final:", err);
           if (!mount.isMounted() || !mount.isCurrentMount()) return;
-          await showAppAlert("Vérifie ta connexion réseau et réessaie", {
+          await showAppAlert(isNotHostError(err) ? HOST_ONLY_LABEL : "Vérifie ta connexion réseau et réessaie", {
             title: "Partie",
-            icon: "📡",
+            icon: isNotHostError(err) ? "👑" : "📡",
           });
           render();
           return;
@@ -1030,9 +1034,9 @@ export function mountConsensus(app) {
       } catch (err) {
         console.warn("Consensus points de soirée:", err);
         if (!mount.isMounted() || !mount.isCurrentMount()) return;
-        await showAppAlert("Vérifie ta connexion réseau et réessaie", {
+        await showAppAlert(isNotHostError(err) ? HOST_ONLY_LABEL : "Vérifie ta connexion réseau et réessaie", {
           title: "Partie",
-          icon: "📡",
+          icon: isNotHostError(err) ? "👑" : "📡",
         });
         render();
         return;
@@ -1050,6 +1054,33 @@ export function mountConsensus(app) {
     }
 
     await showEveningResults();
+  }
+
+  /** Emplacement de l'animation du classement final : un par partie (même deck). */
+  function finalRankingSlot(session) {
+    const deckKey = (session.deck || [])
+      .map((q) => q?.id ?? q?.text ?? q?.question ?? "")
+      .join("|");
+    return `consensus-final:${deckKey}`;
+  }
+
+  /**
+   * Invités : l'hôte enregistre seul le podium (finishConsensusGame). On le garde
+   * aussi chez l'invité, sinon l'écran Résultats n'a pas de podium pour lui.
+   * Une seule fois par classement (setLastGame relance l'animation du podium).
+   */
+  let rememberedFinalSig = "";
+  function rememberFinalStandings(standings) {
+    if (!mp || canActAsHost() || !standings.length) return;
+    const sig = standings.map((p) => `${p.name}:${p.score}`).join("|");
+    if (sig === rememberedFinalSig) return;
+    rememberedFinalSig = sig;
+    setLastGame({
+      gameId: "consensus",
+      title: "Consensus",
+      summary: `${standings.length} joueur(s) · ${formatWinnersLabel(standings)}`,
+      standings: serializeLastGameStandings(standings),
+    });
   }
 
   function finalConsensusSession() {
@@ -1191,6 +1222,10 @@ export function mountConsensus(app) {
           <div class="truth-meter__suspense-pulse" aria-hidden="true"></div>
         </div>`;
     } else if (viewPhase() === "reveal") {
+      // Dernière question : classement de la partie avec podium pour tout le monde
+      // (comme Hold Up), avant que l'hôte n'envoie tout le monde aux résultats.
+      const isLastQuestion = questionIdx >= totalQuestions - 1;
+      if (isLastQuestion) rememberFinalStandings(standings);
       phaseHtml = `
         ${renderConsensusResults({
           question: currentQuestion,
@@ -1198,20 +1233,29 @@ export function mountConsensus(app) {
           lastRound,
           players: getActivePlayers(),
         })}
+        ${
+          isLastQuestion
+            ? renderConsensusFinalRanking({ standings, slot: finalRankingSlot(session) })
+            : ""
+        }
         <div class="reveal-mid-action">
         ${
           !mp || canActAsHost()
             ? `<button type="button" class="btn btn-primary btn--spaced" id="btn-consensus-next">
-                ${questionIdx < totalQuestions - 1 ? "Question suivante →" : "Voir les résultats →"}
+                ${isLastQuestion ? "Voir les résultats →" : "Question suivante →"}
               </button>`
-            : `<p class="hint">En attente de l'hôte pour la suite…</p>`
+            : `<p class="hint">${isLastQuestion ? "L'hôte affiche les résultats…" : "En attente de l'hôte pour la suite…"}</p>`
         }
         </div>
-        ${renderConsensusScoreboard({
-          standings,
-          title: "Classement en direct",
-          deltaMap: lastRound?.deltas || {},
-        })}`;
+        ${
+          isLastQuestion
+            ? ""
+            : renderConsensusScoreboard({
+                standings,
+                title: "Classement en direct",
+                deltaMap: lastRound?.deltas || {},
+              })
+        }`;
     } else {
       // Legacy : session encore en phase final → bascule vers résultats.
       phaseHtml = `
@@ -1341,9 +1385,9 @@ export function mountConsensus(app) {
       } catch (err) {
         console.warn("Consensus next:", err);
         if (!mount.isMounted() || !mount.isCurrentMount()) return;
-        await showAppAlert("Vérifie ta connexion réseau et réessaie", {
+        await showAppAlert(isNotHostError(err) ? HOST_ONLY_LABEL : "Vérifie ta connexion réseau et réessaie", {
           title: "Partie",
-          icon: "📡",
+          icon: isNotHostError(err) ? "👑" : "📡",
         });
         render();
       }

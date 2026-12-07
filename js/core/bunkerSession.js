@@ -202,7 +202,7 @@ export async function commitBunkerComplete() {
       return { ok: true, reason: null };
     } catch (err) {
       console.warn("REVEAL bunker complete:", err);
-      return { ok: false, reason: "rpc_failed" };
+      return { ok: false, reason: "rpc_failed", error: err };
     }
   });
   if (!outcome.ok && outcome.skipped) return { ok: false, reason: "in_flight" };

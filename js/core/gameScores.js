@@ -237,3 +237,20 @@ export function refreshGameScoresBox(app, {
     box.insertAdjacentHTML("beforeend", rowsHtml);
   }
 }
+
+/**
+ * Classement de la partie qui vient de se terminer (points de CE jeu, pas la soirée),
+ * prêt pour `setLastGame({ standings })` et le bloc « Fin de partie » des résultats.
+ * Joueurs à 0 compris ; vide si personne n'a marqué (rien à montrer).
+ */
+export function currentGameStandings(gameId) {
+  if (!gameId) return [];
+  const scores = getCurrentSessionScoreMap(gameId);
+  const players = getSortedActivePlayers();
+  if (!players.length) return [];
+  const ranked = rankPlayersByScoreMap(players, scores).map((p) => ({
+    ...p,
+    score: Number(scores[p.name]) || 0,
+  }));
+  return ranked.some((p) => p.score > 0) ? ranked : [];
+}

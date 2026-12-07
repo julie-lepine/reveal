@@ -39,7 +39,7 @@ describe("Guess the Lie : verdict qui ne part pas", () => {
 
   it("message sous « Révéler maintenant », remis à zéro à chaque manche", () => {
     assert.equal(REVEAL_FAILED_LABEL, "Le verdict n’est pas parti, réessaie !");
-    assert.match(src, /revealFailed \? `<p class="hint">\$\{escapeHtml\(REVEAL_FAILED_LABEL\)\}<\/p>` : ""/);
+    assert.match(src, /revealFailed \? `<p class="hint">\$\{escapeHtml\(hostFailedLabel\(REVEAL_FAILED_LABEL\)\)\}<\/p>` : ""/);
     assert.match(fnBody("syncFromGl"), /if \(roundIdx !== prevIdx\) revealFailed = false;/);
     assert.match(fnBody("transitionToReveal"), /roundScored = true;\s*revealFailed = false;/);
   });

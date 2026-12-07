@@ -34,7 +34,7 @@ import {
   setLastGame,
   snapshotEveningScores,
 } from "../core/state.js";
-import { NEXT_ROUND_FAILED_LABEL, POST_GAME_FINISH_FAILED_LABEL } from "../core/postGameFinish.js";
+import { NEXT_ROUND_FAILED_LABEL, POST_GAME_FINISH_FAILED_LABEL, hostFailedLabel, noteHostActionError } from "../core/postGameFinish.js";
 import { serializeLastGameStandings } from "../core/lastGamePodium.js";
 import { setLobbyPlaying, setLobbyWaiting } from "../core/lobby.js";
 import { requireLobbyPlay } from "../core/gameGuard.js";
@@ -336,7 +336,7 @@ export function mountHotTake(app) {
 
   /** Message sous « Voir les résultats » quand la fin de partie n'est pas partie. */
   function finishFailedHtml() {
-    return finishFailed ? `<p class="hint">${escapeHtml(POST_GAME_FINISH_FAILED_LABEL)}</p>` : "";
+    return finishFailed ? `<p class="hint">${escapeHtml(hostFailedLabel(POST_GAME_FINISH_FAILED_LABEL))}</p>` : "";
   }
 
   async function finishHotTakeGame() {
@@ -383,6 +383,7 @@ export function mountHotTake(app) {
         saveStatePatch({ hotTakeGame: sessionBeforeReset });
         if (!mount.isMounted()) return;
         if (!mount.isCurrentMount()) return;
+        noteHostActionError(e);
         finishFailed = true;
         syncFromSession();
         render();
@@ -579,6 +580,7 @@ export function mountHotTake(app) {
       if (!mount.isCurrentMount()) return;
       // Rien n'est parti : l'hôte reste sur le verdict et est prévenu (avant, le
       // bouton revenait sans explication).
+      noteHostActionError(err);
       nextRoundFailed = true;
       syncFromSession();
       render();
@@ -760,7 +762,7 @@ export function mountHotTake(app) {
           ${takeIdx < total - 1 ? "Prochain Hot Take →" : "Voir les résultats →"}
         </button>${
               nextRoundFailed
-                ? `<p class="hint">${escapeHtml(NEXT_ROUND_FAILED_LABEL)}</p>`
+                ? `<p class="hint">${escapeHtml(hostFailedLabel(NEXT_ROUND_FAILED_LABEL))}</p>`
                 : ""
             }${finishFailedHtml()}`
             : `<p class="hint">En attente de l'hôte pour la suite…</p>`

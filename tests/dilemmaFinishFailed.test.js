@@ -46,7 +46,7 @@ describe("Dilemma : fin de partie qui échoue", () => {
     assert.equal(POST_GAME_FINISH_FAILED_LABEL, "Les résultats ne sont pas partis, réessaie !");
     assert.match(
       src,
-      /id="next-round">[\s\S]*?"Voir les résultats →"[\s\S]*?finishFailed\s*\?\s*`<p class="hint">\$\{escapeHtml\(POST_GAME_FINISH_FAILED_LABEL\)\}<\/p>`/
+      /id="next-round">[\s\S]*?"Voir les résultats →"[\s\S]*?finishFailed\s*\?\s*`<p class="hint">\$\{escapeHtml\(hostFailedLabel\(POST_GAME_FINISH_FAILED_LABEL\)\)\}<\/p>`/
     );
   });
 });

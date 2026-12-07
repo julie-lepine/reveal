@@ -12,6 +12,7 @@ import { schedulePageScrollReset } from "./core/ui.js";
 import { initBottomNav } from "./core/bottomNav.js";
 import { initAds } from "./core/ads.js";
 import { initExitGameDelegation } from "./core/exitGame.js";
+import { initProgressBarReveal } from "./core/progressBarReveal.js";
 import { initDeepLinks } from "./core/deepLinks.js";
 import {
   hasActiveLobby,
@@ -172,6 +173,7 @@ try {
   initRouletteFab();
   // initLobbyPollSync après authReady (voir boot) - évite subscribe Realtime sans JWT
   initExitGameDelegation(app);
+  initProgressBarReveal(app);
   initAds();
   initMultiplayerSyncVisibility();
   initHostNoticeListener();
