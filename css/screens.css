@@ -2343,23 +2343,44 @@ body[data-screen="lobby"] .page:has(.back) .container > .lobby-head:first-child{
 
 /* ═══ FEATURE-HOLDUP-BUNKER : Hold Up, Bunker, tuiles Maître de soirée ═══ */
 
-/* Tuile verrouillée : visible et cliquable (ouvre l'offre), un peu éteinte. */
-.game-tile--locked .game-tile__logo-wrap{ filter:saturate(.55) brightness(.85); }
+/* Tuile verrouillée : visible et cliquable (ouvre l'offre). Logo flouté (pas le cadre ni
+   la pastille, qui sont hors de .game-tile__logo-inner), comme les stats du profil. */
+.game-tile--locked .game-tile__logo-inner > *{ filter:blur(4px) saturate(.7); opacity:.85; }
 .game-tile--locked .game-tile__title{ color:rgba(255,255,255,.8); }
-.badge--premium{
-  margin:6px 0 0;
-  align-self:flex-start;
-  font-size:10px;
+.game-tile__premium-lock,
+.game-tile__premium-crown{
+  position:absolute;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
   font-weight:800;
-  letter-spacing:.04em;
+  color:#fff;
+  white-space:nowrap;
+  pointer-events:none;
+}
+/* Cadenas : voile sombre sur tout le logo, libellé centré. */
+.game-tile__premium-lock{
+  inset:3.5px;
+  border-radius:16px;
+  background:rgba(9,10,26,.35);
+  font-size:12px;
+  text-shadow:0 1px 4px rgba(0,0,0,.6);
+}
+/* Débloqué : petite pastille or en bas du logo. */
+.game-tile__premium-crown{
+  left:50%;
+  bottom:8px;
+  transform:translateX(-50%);
+  font-size:9.5px;
+  letter-spacing:.03em;
   color:var(--color-gold);
-  background:rgba(251,191,36,.14);
-  border:1px solid rgba(251,191,36,.4);
-  padding:3px 10px;
+  background:rgba(9,10,26,.78);
+  border:1px solid rgba(251,191,36,.45);
+  padding:2px 8px;
   border-radius:var(--r-pill, 50px);
 }
-.badge--premium-locked{ color:rgba(255,255,255,.85); background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.22); }
-
 /* Écran d'offre d'un jeu Maître de soirée. */
 .premium-game{ display:flex; flex-direction:column; align-items:center; text-align:center; gap:.5rem; margin:.5rem 0 1rem; }
 .premium-game__visual{ width:132px; }

@@ -192,8 +192,12 @@ function gameTileWrapClass(game) {
   return game.cssClass ? ` game-tile__logo-wrap--${escapeHtml(game.cssClass)}` : "";
 }
 
-/** Cadre logo + image (jeux actifs). */
-export function gameTileLogoHtml(game) {
+/**
+ * Cadre logo + image (jeux actifs).
+ * `overlayHtml` (HTML déjà échappé) : posé sur le logo, hors de .game-tile__logo-inner
+ * pour ne pas subir le flou des tuiles verrouillées.
+ */
+export function gameTileLogoHtml(game, { overlayHtml = "" } = {}) {
   const logo = game.logo ? escapeHtml(game.logo) : "";
   const emoji = game.emoji || "🎮";
   const mod = gameTileWrapClass(game);
@@ -202,24 +206,24 @@ export function gameTileLogoHtml(game) {
       <span class="game-tile__logo-inner">
         <img src="${logo}" alt="" class="game-tile__logo" data-game-logo width="108" height="108" />
         <span class="game-tile__emoji game-tile__emoji--fallback" hidden>${emoji}</span>
-      </span>
+      </span>${overlayHtml}
     </span>`;
 }
 
 /** Même cadre que les jeux actifs, emoji centré (jeux à venir). */
-export function gameTileEmojiFrameHtml(game) {
+export function gameTileEmojiFrameHtml(game, { overlayHtml = "" } = {}) {
   const emoji = game.emoji || "🎮";
   const mod = gameTileWrapClass(game);
   return `
     <span class="game-tile__logo-wrap${mod}">
       <span class="game-tile__logo-inner game-tile__logo-inner--emoji">
         <span class="game-tile__emoji game-tile__emoji--framed" aria-hidden="true">${emoji}</span>
-      </span>
+      </span>${overlayHtml}
     </span>`;
 }
 
-export function gameTileVisualHtml(game) {
-  return game.logo ? gameTileLogoHtml(game) : gameTileEmojiFrameHtml(game);
+export function gameTileVisualHtml(game, opts = {}) {
+  return game.logo ? gameTileLogoHtml(game, opts) : gameTileEmojiFrameHtml(game, opts);
 }
 
 /** Affiche l’emoji si le logo jeu ne charge pas */

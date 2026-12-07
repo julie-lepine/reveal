@@ -209,19 +209,25 @@ function gameTileMarkup(g) {
       </div>`;
   }
 
-  // Hold Up / Bunker : visibles par tous, verrou tant que l'hôte n'a pas Maître de soirée.
+  // Hold Up / Bunker : visibles par tous. Verrouillé (hôte sans Maître de soirée) :
+  // logo flouté + cadenas posé dessus, la tuile ouvre l'offre. Débloqué : couronne sur le logo.
   const locked = isPremiumTileLocked(g.id);
-  const premiumBadge = g.premium
-    ? `<span class="badge badge--premium${locked ? " badge--premium-locked" : ""}">${locked ? "🔒" : "👑"} ${escapeHtml(PACK_HOST_LABEL)}</span>`
+  const premiumOverlay = g.premium
+    ? locked
+      ? `<span class="game-tile__premium-lock" aria-hidden="true">🔒 ${escapeHtml(PACK_HOST_LABEL)}</span>`
+      : `<span class="game-tile__premium-crown" aria-hidden="true">👑 ${escapeHtml(PACK_HOST_LABEL)}</span>`
+    : "";
+  const tileVisual = premiumOverlay ? gameTileVisualHtml(g, { overlayHtml: premiumOverlay }) : visual;
+  const ariaLabel = g.premium
+    ? ` aria-label="${escapeHtml(g.title)} - ${locked ? "réservé à" : "inclus dans"} ${escapeHtml(PACK_HOST_LABEL)}"`
     : "";
   return `
     <div class="game-tile-cell">
-      <button type="button" class="game-tile ${escapeHtml(g.cssClass)}${locked ? " game-tile--locked" : ""}" data-nav="${escapeHtml(g.id)}"${locked ? ` aria-label="${escapeHtml(g.title)} - réservé à ${escapeHtml(PACK_HOST_LABEL)}"` : ""}>
-        ${visual}
+      <button type="button" class="game-tile ${escapeHtml(g.cssClass)}${locked ? " game-tile--locked" : ""}" data-nav="${escapeHtml(g.id)}"${ariaLabel}>
+        ${tileVisual}
         <div class="game-tile__text">
           <span class="game-tile__title">${escapeHtml(g.title)}</span>
           <span class="game-tile__desc">${escapeHtml(g.desc)}</span>
-          ${premiumBadge}
         </div>
       </button>
       ${rulesKey ? rulesIconButtonHtml(rulesKey) : ""}

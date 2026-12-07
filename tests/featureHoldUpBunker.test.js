@@ -418,6 +418,32 @@ describe("Verrou Maître de soirée", () => {
     assert.deepEqual(premium, ["bunker-prep", "holdup-prep"]);
   });
 
+  it("grille 2 colonnes : Hold Up et Bunker jamais sur la même ligne ni côte à côte", () => {
+    const ids = GAMES_AVAILABLE.map((g) => g.id);
+    const hu = ids.indexOf("holdup-prep");
+    const bk = ids.indexOf("bunker-prep");
+    assert.equal(hu, 2);
+    assert.equal(bk, 9);
+    assert.notEqual(Math.floor(hu / 2), Math.floor(bk / 2));
+  });
+
+  it("écran d'offre = page de menu, pas une partie (‹ sans « Arrêter la partie », pas de renvoi auto)", async () => {
+    const { isPassiveChromeScreen } = await import("../js/core/gameSync.js");
+    assert.equal(isPassiveChromeScreen("premium-game"), true);
+    const src = read("js/core/gameSync.js");
+    const menu = src.slice(src.indexOf("const MENU_SCREENS"), src.indexOf("]);", src.indexOf("const MENU_SCREENS")));
+    assert.match(menu, /"premium-game"/);
+  });
+
+  it("tuile verrouillée : cadenas posé sur le logo (hors du flou), plus de badge sous le texte", () => {
+    const sel = read("js/screens/gameSelect.js");
+    assert.match(sel, /game-tile__premium-lock/);
+    assert.doesNotMatch(sel, /badge--premium/);
+    const css = read("css/screens.css");
+    assert.match(css, /\.game-tile--locked \.game-tile__logo-inner > \*\{ filter:blur/);
+    assert.doesNotMatch(css, /\.badge--premium/);
+  });
+
   it("hôte sans pack : tuiles verrouillées, retirées de la roulette", () => {
     assert.equal(salonHasHostPack(), false);
     assert.equal(isPremiumTileLocked("holdup-prep"), true);

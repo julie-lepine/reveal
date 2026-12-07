@@ -28,6 +28,7 @@ const SCREEN_TO_TAB = {
   home: TAB_HOME,
   lobby: TAB_LOGO,
   "game-select": TAB_GAMES,
+  "premium-game": TAB_GAMES,
   leaderboard: TAB_FINAL,
   results: TAB_RESULTS,
   settings: TAB_SETTINGS,
