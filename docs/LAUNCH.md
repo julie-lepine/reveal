@@ -164,6 +164,20 @@ Privacy publique + in-app alignées **7 sept 2026** (Sans pub, Signature, Maîtr
 
 ---
 
+## Jeux Maître de soirée : Hold Up + Bunker (7 déc 2026)
+
+Branche `feature/hold-up-bunker`. **14 jeux** au catalogue : 12 gratuits + **Hold Up** 💣 et **Bunker** 🛡️ inclus dans Maître de soirée (prix inchangé, 7,99 €).
+
+- **Règle** : l'hôte qui lance doit avoir Maître de soirée ; les invités jouent gratuitement. Tuiles visibles par tous (badge 🔒 / 👑), écran d'offre dédié (`premium-game`) qui réutilise `purchaseHost`.
+- **Serveur** : trigger `game_sessions_require_host_pack` (erreur `PREMIUM_HOST_PACK_REQUIRED`) + RPC dédiées (`holdup_*`, `bunker_*`). La bombe Hold Up et les choix Bunker restent côté serveur (tables privées). Fichiers `supabase/feature-holdup-bunker-0{1,2,3}-*.sql`, rollback `supabase/tests/feature-holdup-bunker-rollback.sql`, suivi `docs/DEPLOYMENTS_SQL.md`.
+- **Compatibilité** : `APP_COMPATIBILITY_BUILD` = 3, floor SQL **inchangé**. Un ancien binaire ne connaît pas ces écrans (navigation ignorée) : comportement à vérifier en QA avec un vieux build. Ne pas relever le floor tant que la version n'est pas sur les deux stores.
+- **Hors ligne** : ces 2 jeux se jouent en ligne uniquement (message à l'hôte).
+- [ ] Logos `assets/games/holdup.png` / `bunker.png` (puis remettre `logo:` dans `data/games.js`) - cadre emoji en attendant
+- [ ] Textes stores + RevenueCat (description Maître de soirée) : brouillons fournis, à coller à la prochaine version
+- [ ] QA à plusieurs téléphones (liste dans le rapport de la branche)
+
+---
+
 ## Si ça casse
 
 | Symptôme | Piste |

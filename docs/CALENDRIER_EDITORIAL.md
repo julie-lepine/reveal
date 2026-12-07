@@ -6,7 +6,7 @@
 
 | Avant 15 oct. | Après 15 oct. |
 |---------------|---------------|
-| 10 jeux actifs | **12 jeux** au total |
+| 10 jeux actifs | **12 jeux** au total (**14** depuis Hold Up + Bunker, inclus dans Maître de soirée) |
 
 **Racine assets :** `C:\Users\Lepin\Documents\000_PROJETS\REVEAL\COM\`  
 **CTA récurrent :** REVEAL — Party Games | Lien en bio 📲  
@@ -134,7 +134,7 @@ REVEAL — Party Games | Lien en bio
 Tu cherches un plan soirée sans préparation ?
 
 REVEAL = l’app de jeux de soirée multijoueur.
-12 jeux. 1 code. Tout le monde joue depuis son téléphone.
+14 jeux. 1 code. Tout le monde joue depuis son téléphone.
 
 Idéal pour les apéros, les week-ends, et les soirées où personne n’a de plan B.
 
@@ -282,7 +282,7 @@ Réponds en commentaire — dans tous les cas, REVEAL a un jeu pour ça 😉
 ```
 Fin novembre = plus de soirées entre potes avant les fêtes.
 
-REVEAL : 12 jeux, 1 code, zéro préparation.
+REVEAL : 14 jeux, 1 code, zéro préparation.
 Tu lances un salon, tes potes rejoignent, c’est parti.
 
 📲 Lien en bio
@@ -432,7 +432,7 @@ REVEAL — Party Games | Lien en bio
 Pas de Monopoly qui dure 4h.
 Pas de règles à relire.
 
-REVEAL : 12 jeux, 1 code, zéro préparation.
+REVEAL : 14 jeux, 1 code, zéro préparation.
 
 Idées pour le 24 et le 25 :
 → Spot the fake entre cousins
