@@ -26,7 +26,7 @@ describe("FEATURE-PROFILE-02A/02B — SKUs + carte Menu", () => {
     assert.equal(/\bsk_[A-Za-z0-9]/.test(config), false);
   });
 
-  it("upgrade 4 € seulement si Sans pub sans Profil ni Maître", () => {
+  it("upgrade 2 € seulement si Sans pub sans Profil ni Maître", () => {
     assert.equal(profileSkuForUser({}), PLAY_PRODUCT_ID_PROFILE);
     assert.equal(profileSkuForUser({ adFree: true }), PLAY_PRODUCT_ID_PROFILE_UPGRADE);
     assert.equal(profileSkuForUser({ profilePack: true }), PLAY_PRODUCT_ID_PROFILE);
@@ -92,8 +92,8 @@ describe("FEATURE-PROFILE-02A/02B — SKUs + carte Menu", () => {
     assert.match(settings, /btn-premium-restore/);
     assert.match(ui, /btn-profile-buy/);
     assert.equal(/btn-profile-restore/.test(ui), false);
-    assert.match(ui, /6,99/);
-    assert.match(ui, /4,00/);
+    assert.match(ui, /4,99/);
+    assert.match(ui, /2,00/);
     assert.equal(/btn-profile-refresh/.test(ui), false);
   });
 

@@ -26,7 +26,7 @@ export const PLAY_PRODUCT_ID_PROFILE_UPGRADE = "reveal_profile_upgrade";
 
 export const PLAY_PRODUCT_ID_HOST = "reveal_host";
 
-/** 7,00 € — déjà Sans pub, pas Signature. */
+/** 5,00 € — déjà Sans pub, pas Signature. */
 export const PLAY_PRODUCT_ID_HOST_UPGRADE_ADFREE = "reveal_host_upgrade_adfree";
 
 /** 3,00 € — déjà Signature. */

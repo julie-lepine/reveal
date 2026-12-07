@@ -11,8 +11,8 @@ import { canBuyPremiumPacks, premiumPackCardHtml } from "./premiumOfferUi.js";
 function hostPriceForUser(user) {
   const sku = hostSkuForUser(user);
   if (sku === PLAY_PRODUCT_ID_HOST_UPGRADE_PROFILE) return { amount: "3,00", euros: 3 };
-  if (sku === PLAY_PRODUCT_ID_HOST_UPGRADE_ADFREE) return { amount: "7,00", euros: 7 };
-  return { amount: "9,99", euros: 9.99 };
+  if (sku === PLAY_PRODUCT_ID_HOST_UPGRADE_ADFREE) return { amount: "5,00", euros: 5 };
+  return { amount: "7,99", euros: 7.99 };
 }
 
 export const HOST_FEATURES = [
@@ -27,7 +27,7 @@ export function hostPackPriceLabel(user = getState().user || {}) {
   return `${hostPriceForUser(user).amount} €`;
 }
 
-/** Carte Menu → Forfaits (Maître de soirée 9,99 €). */
+/** Carte Menu → Forfaits (Maître de soirée 7,99 €). */
 export function hostPackSettingsCardHtml() {
   const unlocked = isHostPack();
   const user = getState().user || {};
@@ -36,7 +36,7 @@ export function hostPackSettingsCardHtml() {
 
   let badge = "Le plus complet";
   let badgeTone = "gold";
-  let price = "9,99 €";
+  let price = "7,99 €";
   let priceSuffix = "à vie";
   let priceNote = "";
   let buttonId = "";
@@ -52,8 +52,8 @@ export function hostPackSettingsCardHtml() {
       price = "3,00 €";
       priceSuffix = "de plus";
       priceNote = `Tu as déjà ${PACK_SIGNATURE_LABEL}. ${PACK_HOST_LABEL} à vie, Signature et pubs inclus.`;
-    } else if (euros === 7) {
-      price = "7,00 €";
+    } else if (euros === 5) {
+      price = "5,00 €";
       priceSuffix = "de plus";
       priceNote = `Tu as déjà Sans pub. ${PACK_HOST_LABEL} à vie, ${PACK_SIGNATURE_LABEL} et pubs inclus.`;
     }
