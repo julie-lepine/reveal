@@ -1,4 +1,6 @@
-import { isSupabaseConfigured } from "./supabaseClient.js";
+import { isSupabaseConfigured, supabase } from "./supabaseClient.js";
+import { createActingHostConfirmer } from "./actingHostConfirm.js";
+import { ACTING_HOST_CLIENT_STALE_MS } from "../config/lobbyLifecycle.js";
 import { isNativeApp } from "./platform.js";
 import { loadCapacitorApp } from "./capacitorImports.js";
 import { getSupabaseUserId } from "./supabaseAuth.js";
@@ -691,7 +693,20 @@ export function getActingHostUserId() {
   return resolveActingHostUserId(lobby?.participants || [], lobby?.hostId || null);
 }
 
-/** Peut piloter les contrôles de manche : vrai hôte, ou repli si l'hôte est absent. */
+/** Hôte remplaçant : confirmé par le serveur avant d'avoir les boutons (voir actingHostConfirm.js). */
+const actingHostConfirmer = createActingHostConfirmer({
+  rpc: async (lobbyId) => {
+    const { data, error } = await supabase.rpc("is_acting_host", { p_lobby_id: lobbyId });
+    if (error) throw error;
+    return data === true;
+  },
+  onChange: () => nudgeSessionListenersForActingHost(),
+});
+
+/**
+ * Peut piloter les contrôles de manche : vrai hôte, ou repli si l'hôte est absent.
+ * Repli : le téléphone attend 150 s (le serveur 120 s) et le serveur doit confirmer.
+ */
 export function canActAsHost() {
   const isRealHost = isLobbyHost();
   if (isRealHost) {
@@ -717,8 +732,16 @@ export function canActAsHost() {
     }
     return false;
   }
-  const acting = getActingHostUserId();
-  const result = uid === acting;
+  const lobby = getState().lobby;
+  const acting = resolveActingHostUserId(
+    lobby?.participants || [],
+    lobby?.hostId || null,
+    Date.now(),
+    ACTING_HOST_CLIENT_STALE_MS
+  );
+  let result = uid === acting;
+  // Salon en ligne : le serveur a le dernier mot (signal frais de l'hôte, son heure).
+  if (result && lobby?.id && supabase) result = actingHostConfirmer.check(lobby.id, uid);
   if (arch03AhRenderPass) {
     arch03AhLog("canActAsHost @render", {
       result,
