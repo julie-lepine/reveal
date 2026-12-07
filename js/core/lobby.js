@@ -275,6 +275,8 @@ const EVENING_ROLLBACK_KEYS = [
   "hotTakeGame",
   "speedVoteGame",
   "clutchGame",
+  "holdUpGame",
+  "bunkerGame",
   "wrongAnswerGame",
   "traitreGame",
   "truthMeterGame",
@@ -396,7 +398,9 @@ function hasRemoteEveningActivity() {
     (s.dilemmasPlayed || 0) > 0 ||
     (s.liesTotal || 0) > 0 ||
     (s.tierNightsPlayed || 0) > 0 ||
-    (s.guessLieGamesPlayed || 0) > 0
+    (s.guessLieGamesPlayed || 0) > 0 ||
+    (s.holdUpsPlayed || 0) > 0 ||
+    (s.bunkersPlayed || 0) > 0
   );
 }
 

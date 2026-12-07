@@ -9,7 +9,7 @@ import {
 
 export const PRIVACY_POLICY = {
   title: "Politique de confidentialité",
-  updated: "28 novembre 2026",
+  updated: "7 décembre 2026",
   sections: [
     {
       heading: "Qui sommes-nous ?",
@@ -37,11 +37,11 @@ export const PRIVACY_POLICY = {
     },
     {
       heading: "Achat Signature",
-      body: "L'option Signature à vie (6,99 € TTC) est un achat in-app. Elle inclut Sans pub. Si vous avez déjà Sans pub, l'upgrade coûte 4,00 € TTC. Le paiement est encaissé par Google Play ou l'App Store (Apple), pas par HAVEFUNCORP. RevenueCat transmet l'état de l'achat pour l'associer au compte REVEAL (pas à l'appareil). Les invités et le web ne peuvent pas acheter. L'achat se restaure après réinstallation ou changement de téléphone, en se connectant au même compte. Signature débloque la personnalisation d'identité (couleur, cadre, emojis extra, photo de profil) et un carnet personnel privé (pas un historique de salons : pas de code lobby, pas de rejoin).",
+      body: "L'option Signature à vie (4,99 € TTC) est un achat in-app. Elle inclut Sans pub. Si vous avez déjà Sans pub, l'upgrade coûte 2,00 € TTC. Le paiement est encaissé par Google Play ou l'App Store (Apple), pas par HAVEFUNCORP. RevenueCat transmet l'état de l'achat pour l'associer au compte REVEAL (pas à l'appareil). Les invités et le web ne peuvent pas acheter. L'achat se restaure après réinstallation ou changement de téléphone, en se connectant au même compte. Signature débloque la personnalisation d'identité (couleur, cadre, emojis extra, photo de profil) et un carnet personnel privé (pas un historique de salons : pas de code lobby, pas de rejoin).",
     },
     {
       heading: "Achat Maître de soirée",
-      body: "L'option Maître de soirée à vie (9,99 € TTC) est un achat in-app. Elle inclut Signature et Sans pub. Si vous avez déjà Sans pub sans Signature, l'upgrade coûte 7,00 € TTC. Si vous avez déjà Signature, l'upgrade coûte 3,00 € TTC. Le paiement est encaissé par Google Play ou l'App Store (Apple), pas par HAVEFUNCORP. RevenueCat transmet l'état de l'achat pour l'associer au compte REVEAL (pas à l'appareil). Les invités et le web ne peuvent pas acheter. L'achat se restaure après réinstallation ou changement de téléphone, en se connectant au même compte. Maître de soirée débloque un lobby jusqu'à 14 joueurs (toi + 13) lorsque vous êtes l'hôte du salon. Un Maître invité dans le salon d'un autre joueur n'élargit pas ce lobby. L'identité Signature (couleur, cadre, emojis extra, photo) et le carnet personnel restent ceux de Signature.",
+      body: "L'option Maître de soirée à vie (7,99 € TTC) est un achat in-app. Elle inclut Signature et Sans pub. Si vous avez déjà Sans pub sans Signature, l'upgrade coûte 5,00 € TTC. Si vous avez déjà Signature, l'upgrade coûte 3,00 € TTC. Le paiement est encaissé par Google Play ou l'App Store (Apple), pas par HAVEFUNCORP. RevenueCat transmet l'état de l'achat pour l'associer au compte REVEAL (pas à l'appareil). Les invités et le web ne peuvent pas acheter. L'achat se restaure après réinstallation ou changement de téléphone, en se connectant au même compte. Maître de soirée débloque un lobby jusqu'à 14 joueurs (toi + 13) et les jeux Hold Up et Bunker lorsque vous êtes l'hôte du salon ; les autres joueurs du salon jouent à ces jeux sans achat. Un Maître invité dans le salon d'un autre joueur n'élargit pas ce lobby. L'identité Signature (couleur, cadre, emojis extra, photo) et le carnet personnel restent ceux de Signature.",
     },
     {
       heading: "Conservation",

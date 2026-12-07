@@ -16,18 +16,18 @@ const SIGNATURE_FEATURES = [
   "Sans pub inclus",
 ];
 
-/** Carte Menu → Forfaits (Signature 6,99 €). */
+/** Carte Menu → Forfaits (Signature 4,99 €). */
 export function profilePackSettingsCardHtml() {
   const unlocked = isProfilePack();
   const user = getState().user || {};
   const upgrade = profileSkuForUser(user) === PLAY_PRODUCT_ID_PROFILE_UPGRADE;
-  const priceLabel = upgrade ? "4,00" : "6,99";
+  const priceLabel = upgrade ? "2,00" : "4,99";
   const canBuy = canBuyPremiumPacks();
   const includedHost = unlocked && isHostPack();
 
   let badge = "";
   let badgeTone = "gold";
-  let price = upgrade ? "4,00 €" : "6,99 €";
+  let price = upgrade ? "2,00 €" : "4,99 €";
   let priceSuffix = upgrade ? "de plus" : "à vie";
   let priceNote = upgrade
     ? `Tu as déjà Sans pub. ${PACK_SIGNATURE_LABEL} à vie, pubs incluses.`

@@ -128,6 +128,10 @@ body[data-screen^="speedvote"],
 .game-tile__logo-wrap--speed{ --g1:#fbbf24; --g2:#ff3cac; }
 body[data-screen^="clutch"],
 .game-tile__logo-wrap--clutch{ --g1:#f43f5e; --g2:#db2777; }
+body[data-screen^="holdup"],
+.game-tile__logo-wrap--holdup{ --g1:#f43f5e; --g2:#db2777; }
+body[data-screen^="bunker"],
+.game-tile__logo-wrap--bunker{ --g1:#22d3ee; --g2:#6366f1; }
 body[data-screen^="dilemma"],
 .game-tile__logo-wrap--dilemma{ --g1:#6366f1; --g2:#ff3cac; }
 body[data-screen^="trivia"],

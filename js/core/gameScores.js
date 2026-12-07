@@ -61,6 +61,8 @@ const GAME_LABELS = {
   tiernight: { title: "TierNight", emoji: "🏆", statKey: "tierNightsPlayed" },
   trivia: { title: "Trivia Quiz", emoji: "🧠", statKey: "triviaGamesPlayed" },
   drawit: { title: "Draw it !", emoji: "✏️", statKey: null },
+  holdup: { title: "Hold Up", emoji: "💣", statKey: "holdUpsPlayed" },
+  bunker: { title: "Bunker", emoji: "🛡️", statKey: "bunkersPlayed" },
 };
 
 function gameLeaderboardRowsHtml(players, scoreMap) {

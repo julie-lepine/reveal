@@ -112,6 +112,46 @@ export const GAME_RULES = {
       "Cible 10 s. Léa tape à 9,8 s (écart 0,2), Tom à 10,5 s (écart 0,5). Léa finit 1re (+15), Tom 2e (+10).",
   },
 
+  holdup: {
+    title: "Hold Up",
+    emoji: "💣",
+    but: "Tout le monde garde le doigt posé, un compteur de points grimpe… et une bombe explose à un moment secret. Lâche avant le boom pour encaisser le compteur (sa partie entière).",
+    etapes: [
+      "Chacun pose le doigt sur la zone. Quand tout le monde tient : 3, 2, 1…",
+      "Le compteur de points monte, de plus en plus vite.",
+      "Ça explose au hasard entre 1 et 30 points : personne ne sait quand.",
+      "Lève le doigt pour encaisser : tu gardes la partie entière du compteur (7,8 → 7).",
+      "Toujours posé au moment du boom : 0 point pour la manche.",
+    ],
+    points: [
+      "Tu gagnes la partie entière du compteur quand tu lâches (1 à 29).",
+      "Encore posé au boom : 0.",
+      "Fin de partie : distinctions Trouillard, Sang-froid et Kamikaze.",
+    ],
+    exemple:
+      "La bombe saute à 12 points. Léa a lâché à 4 (+4), Tom à 11 (+11), Sam tenait encore : 0.",
+  },
+
+  bunker: {
+    title: "Bunker",
+    emoji: "🛡️",
+    but: "Chaque manche, choisis en secret une case où te planquer et une case à viser. Survis le plus longtemps et touche les autres.",
+    etapes: [
+      "Une grille s'affiche (4 à 12 cases selon le nombre de survivants).",
+      "15 s pour choisir ta planque puis ta cible (au hasard à 0 si tu n'as rien choisi).",
+      "Révélation : les cases visées, puis qui était où, puis qui saute.",
+      "Touché ? Tu deviens un fantôme : tu ne te planques plus mais tu continues de viser.",
+      "La grille rétrécit avec les survivants. Fin après les manches prévues ou quand il reste un survivant.",
+    ],
+    points: [
+      "Survivre à la manche : +10.",
+      "Chaque joueur touché par ton tir : +15 (+10 si tu es fantôme).",
+      "Plusieurs tireurs sur la même case : chacun marque.",
+    ],
+    exemple:
+      "Léa se planque en B2 et vise A1 où se cachait Tom : Tom saute, Léa marque +15 +10. Tom, fantôme, vise C3 la manche suivante.",
+  },
+
   wronganswer: {
     title: "Wrong Answer Only",
     emoji: "↩️",
@@ -241,6 +281,8 @@ export const RULES_KEY_BY_NAV = {
   guesslie: "guesslie",
   "speedvote-prep": "speedvote",
   "clutch-prep": "clutch",
+  "holdup-prep": "holdup",
+  "bunker-prep": "bunker",
   "drawit-prep": "drawit",
   "wronganswer-prep": "wronganswer",
   "dilemma-prep": "dilemma",

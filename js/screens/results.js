@@ -60,6 +60,8 @@ export function mountResults(app) {
       recap.truthMeters > 0 ? `<span class="evening-recap__chip">📏 ${recap.truthMeters}</span>` : "",
       recap.consensusGames > 0 ? `<span class="evening-recap__chip">🤝 ${recap.consensusGames}</span>` : "",
       recap.tierNights > 0 ? `<span class="evening-recap__chip">🏆 ${recap.tierNights}</span>` : "",
+      recap.holdUps > 0 ? `<span class="evening-recap__chip">💣 ${recap.holdUps}</span>` : "",
+      recap.bunkers > 0 ? `<span class="evening-recap__chip">🛡️ ${recap.bunkers}</span>` : "",
     ]
       .filter(Boolean)
       .join("");

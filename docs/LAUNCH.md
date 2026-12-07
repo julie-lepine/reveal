@@ -27,7 +27,7 @@ Builds : `npm run cap:sync` (Node ≥ 22) → AAB / Archive.
 
 - [x] AdMob iOS Verify (Site Web du développeur = `havefuncorp.fr`) — 6 sept 2026
 - [x] Play Console : URLs privacy + suppression + site web havefuncorp — 5 sept 2026
-- [x] Palier Signature 6,99 (Maître de soirée 9,99 ensuite)
+- [x] Palier Signature 4,99 (Maître de soirée 7,99 ensuite)
 
 ---
 
@@ -56,18 +56,18 @@ Builds : `npm run cap:sync` (Node ≥ 22) → AAB / Archive.
 
 ---
 
-## Palier Profil 6,99
+## Palier Profil 4,99
 
-Socle IAP déjà là (RevenueCat, webhook, flag `ad_free`, achat lié au compte). **Maître de soirée** 9,99 € : flag `host_pack` + SKUs (plein tarif / 7 € / 3 €). Noms affichés : Sans pub → Signature → Maître de soirée. Nouvel IAP Apple = **nouvelle version** — ne pas coller ça sur un build déjà en file.
+Socle IAP déjà là (RevenueCat, webhook, flag `ad_free`, achat lié au compte). **Maître de soirée** 7,99 € : flag `host_pack` + SKUs (plein tarif / 5 € / 3 €). Noms affichés : Sans pub → Signature → Maître de soirée. Nouvel IAP Apple = **nouvelle version** — ne pas coller ça sur un build déjà en file.
 
 Ordre : **0** (contrat, ci-dessous) → **1** (code + SQL) → **2** (admin stores, en parallèle du 1) → **3 → 4 → 5 → 6**.
 
 ### 0. Contrat produit — figé 4 sept 2026
 
-- [x] **Empilement** : **Signature** (6,99 €, SKU `reveal_profile`) **inclut** Sans pub. Un seul chemin pubs : `isAdFree()` vrai aussi si `profile_pack`.
-- [x] **Upgrade** : un acheteur 2,99 € paie **4,00 €** (`reveal_profile_upgrade`). Les autres paient **6,99 €** (`reveal_profile`). Les stores ne proratisent pas un achat ponctuel.
+- [x] **Empilement** : **Signature** (4,99 €, SKU `reveal_profile`) **inclut** Sans pub. Un seul chemin pubs : `isAdFree()` vrai aussi si `profile_pack`.
+- [x] **Upgrade** : un acheteur 2,99 € paie **2,00 €** (`reveal_profile_upgrade`). Les autres paient **4,99 €** (`reveal_profile`). Les stores ne proratisent pas un achat ponctuel.
 - [x] **Compte** : inscrit + natif only ; droit lié au compte. Invité / web = pas d’achat. Ne pas re-payerwaller pseudo, 18 emojis gratuits, amis, jeux, lobby 8.
-- [x] **Maître de soirée 9,99 €** : inclut Signature + Sans pub. SKUs `reveal_host` (9,99) · `reveal_host_upgrade_adfree` (7,00 si Sans pub déjà là) · `reveal_host_upgrade_profile` (3,00 si Signature déjà là). Réserver métier : lobby > 8, outils de table. Mots perso qui suivent le **joueur** = Signature, pas Maître de soirée.
+- [x] **Maître de soirée 7,99 €** : inclut Signature + Sans pub. SKUs `reveal_host` (7,99) · `reveal_host_upgrade_adfree` (5,00 si Sans pub déjà là) · `reveal_host_upgrade_profile` (3,00 si Signature déjà là). Réserver métier : lobby > 8, outils de table. Mots perso qui suivent le **joueur** = Signature, pas Maître de soirée.
 - [x] **Noms affichés** : Sans pub · Signature · Maître de soirée (onglet Menu reste « Profil »). SKUs inchangés.
 - [x] **Ce que Signature débloque** (3 couches ; la fiche store ne promet que ce qui est dans le build) :
   1. **Identité visible** (1er ship métier) : couleur de pseudo (palette fermée), cadre / badge Profil en lobby, emojis extra, **photo de profil** (cercle, remplace l’emoji ; emoji si l’image ne charge pas). Recadrage dans Menu → Profil.
@@ -90,7 +90,7 @@ Admin, pas de code app. En parallèle du 1.
 
 | Où | Quoi |
 |----|------|
-| Play Console | Ponctuel `reveal_profile` **6,99 €** + `reveal_profile_upgrade` **4,00 €** |
+| Play Console | Ponctuel `reveal_profile` **4,99 €** + `reveal_profile_upgrade` **2,00 €** |
 | App Store Connect | Mêmes SKUs, **non-conso / lifetime** |
 | RevenueCat | Entitlement `profile` (les **deux** SKUs) ; `ad_free` inchangé |
 | Offering RC | Packages à côté de `reveal_adfree` |
@@ -109,7 +109,7 @@ Code client 02B prêt. QA achat iOS sandbox **OK** 5 sept 2026. Ship store = pro
 Réutiliser `purchases.js` / `revenuecat-webhook`, pas un 2ᵉ pipeline.
 
 - [x] SKUs dans `data/revenueCatConfig.js`
-- [x] `purchaseProfile` : 6,99 si pas Sans pub ; 4,00 si Sans pub sans Profil. Restore. Compte inscrit only, pas web, pas invité
+- [x] `purchaseProfile` : 4,99 si pas Sans pub ; 2,00 si Sans pub sans Profil. Restore. Compte inscrit only, pas web, pas invité
 - [x] Menu → **Profil** : carte comme Sans pub ; si Profil actif, masquer l’achat 2,99 (inclus)
 - [x] Webhook : entitlement `profile` → `profile_pack` + `ad_free`. Refund upgrade → perd Profil, **garde** Sans pub si `reveal_adfree` encore valide
 - [x] Poll `refresh…FromServerUntil` après achat, **zéro écriture client**
@@ -146,7 +146,7 @@ Photo Signature = le même cercle que l’emoji, **partout** (lobby, scores, ami
 
 ### 5. Légal + stores
 
-Privacy publique + in-app alignées **7 sept 2026** (Sans pub, Signature, Maître 9,99 / 7,00 / 3,00, photo, carnet).
+Privacy publique + in-app alignées **7 sept 2026** (Sans pub, Signature, Maître 9,99 / 7,00 / 3,00, photo, carnet). **Nouvelle grille 4 déc. 2026** : Sans pub 2,99 ; Signature 4,99 (upgrade 2,00) ; Maître 7,99 / 5,00 / 3,00. Play vérifié ; in-app à publier ; site à mettre à jour.
 
 - [x] `data/legalContent.js` + [havefuncorp.fr/reveal/privacy](https://havefuncorp.fr/reveal/privacy) : Sans pub + Signature (prix TTC, lifetime, compte pas appareil) — 5 sept 2026
 - [x] Maître de soirée 9,99 / 7,00 / 3,00 (privacy live + in-app) — 7 sept 2026
@@ -161,6 +161,20 @@ Privacy publique + in-app alignées **7 sept 2026** (Sans pub, Signature, Maîtr
 - [x] Web : message « dans l’app native »
 - [x] `cap:sync` → bump `versionCode` / `versionName` → AAB + Archive (1.1.3 : URL marketing + IAP Signature)
 - [ ] **Post-release Play** — warning Android 15 edge-to-edge (APIs status/nav bar + cutout `SHORT_EDGES`). Ne pas retarder Signature/Maître. Après : insets + libs (souvent Material / AndroidX, pas le JS).
+
+---
+
+## Jeux Maître de soirée : Hold Up + Bunker (7 déc 2026)
+
+Branche `feature/hold-up-bunker`. **14 jeux** au catalogue : 12 gratuits + **Hold Up** 💣 et **Bunker** 🛡️ inclus dans Maître de soirée (prix inchangé, 7,99 €).
+
+- **Règle** : l'hôte qui lance doit avoir Maître de soirée ; les invités jouent gratuitement. Tuiles visibles par tous (badge 🔒 / 👑), écran d'offre dédié (`premium-game`) qui réutilise `purchaseHost`.
+- **Serveur** : trigger `game_sessions_require_host_pack` (erreur `PREMIUM_HOST_PACK_REQUIRED`) + RPC dédiées (`holdup_*`, `bunker_*`). La bombe Hold Up et les choix Bunker restent côté serveur (tables privées). Fichiers `supabase/feature-holdup-bunker-0{1,2,3}-*.sql`, rollback `supabase/tests/feature-holdup-bunker-rollback.sql`, suivi `docs/DEPLOYMENTS_SQL.md`.
+- **Compatibilité** : `APP_COMPATIBILITY_BUILD` = 3, floor SQL **inchangé**. Un ancien binaire ne connaît pas ces écrans (navigation ignorée) : comportement à vérifier en QA avec un vieux build. Ne pas relever le floor tant que la version n'est pas sur les deux stores.
+- **Hors ligne** : ces 2 jeux se jouent en ligne uniquement (message à l'hôte).
+- [ ] Logos `assets/games/holdup.png` / `bunker.png` (puis remettre `logo:` dans `data/games.js`) - cadre emoji en attendant
+- [ ] Textes stores + RevenueCat (description Maître de soirée) : brouillons fournis, à coller à la prochaine version
+- [ ] QA à plusieurs téléphones (liste dans le rapport de la branche)
 
 ---
 

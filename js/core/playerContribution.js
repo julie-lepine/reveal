@@ -20,6 +20,8 @@ const STATE_KEY_TO_GAME = {
   consensus: "consensus",
   truthMeter: "truthmeter",
   drawIt: "drawit",
+  holdUp: "holdup",
+  bunker: "bunker",
   guessLie: "guesslie",
   tierNight: "tiernight",
   tierNightLive: "tiernightlive",

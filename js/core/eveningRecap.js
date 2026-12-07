@@ -27,6 +27,8 @@ export function getEveningRecap() {
   const guessLieGamesPlayed = stats.guessLieGamesPlayed || 0;
   const liesFound = stats.liesFound || 0;
   const tierNights = stats.tierNightsPlayed || 0;
+  const holdUps = stats.holdUpsPlayed || 0;
+  const bunkers = stats.bunkersPlayed || 0;
   const lastTier = tierNightGame?.listName || null;
 
   const hasActivity =
@@ -41,6 +43,8 @@ export function getEveningRecap() {
     dilemmas > 0 ||
     liesTotal > 0 ||
     tierNights > 0 ||
+    holdUps > 0 ||
+    bunkers > 0 ||
     top.length > 0;
 
   return {
@@ -59,6 +63,8 @@ export function getEveningRecap() {
     guessLieGamesPlayed,
     lieRate: getLieSuccessRate(),
     tierNights,
+    holdUps,
+    bunkers,
     lastTier,
     top,
     leaders,

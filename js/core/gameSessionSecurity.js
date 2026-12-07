@@ -76,6 +76,8 @@ export function isContributePairAllowed(game, kind) {
     "consensus",
     "truthmeter",
     "drawit",
+    "holdup",
+    "bunker",
   ]);
   const voteGames = new Set([
     "hottake",

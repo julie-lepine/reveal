@@ -271,7 +271,7 @@ function packageForHost(offerings, user) {
   return packageForSku(offerings, hostSkuForUser(user));
 }
 
-/** SKU Profil : 4,00 € si Sans pub déjà là, sinon 6,99 €. Pas de fallback sur Sans pub. */
+/** SKU Profil : 2,00 € si Sans pub déjà là, sinon 4,99 €. Pas de fallback sur Sans pub. */
 export function profileSkuForUser(user) {
   if (
     isAdFreeForUser(user) &&
@@ -283,7 +283,7 @@ export function profileSkuForUser(user) {
   return PLAY_PRODUCT_ID_PROFILE;
 }
 
-/** SKU Maître : 3 € si Signature, 7 € si Sans pub seul, sinon 9,99 €. */
+/** SKU Maître : 3 € si Signature, 5 € si Sans pub seul, sinon 7,99 €. */
 export function hostSkuForUser(user) {
   if (user?.hostPack === true) return PLAY_PRODUCT_ID_HOST;
   if (user?.profilePack === true) return PLAY_PRODUCT_ID_HOST_UPGRADE_PROFILE;

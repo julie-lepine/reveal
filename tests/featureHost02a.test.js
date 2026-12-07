@@ -33,7 +33,7 @@ describe("FEATURE-HOST-02A/02B — SKUs + carte Menu", () => {
     assert.equal(/\bsk_[A-Za-z0-9]/.test(config), false);
   });
 
-  it("9,99 / 7 € / 3 € selon le palier déjà acheté", () => {
+  it("7,99 / 5 € / 3 € selon le palier déjà acheté", () => {
     assert.equal(hostSkuForUser({}), PLAY_PRODUCT_ID_HOST);
     assert.equal(hostSkuForUser({ adFree: true }), PLAY_PRODUCT_ID_HOST_UPGRADE_ADFREE);
     assert.equal(hostSkuForUser({ profilePack: true }), PLAY_PRODUCT_ID_HOST_UPGRADE_PROFILE);
@@ -89,15 +89,15 @@ describe("FEATURE-HOST-02A/02B — SKUs + carte Menu", () => {
     assert.match(purchases, /refreshHostPackFromServerUntil/);
   });
 
-  it("Menu Forfaits : carte 9,99 / 7,00 / 3,00", () => {
+  it("Menu Forfaits : carte 7,99 / 5,00 / 3,00", () => {
     const ui = src("js/core/hostPackUi.js");
     const settings = src("js/screens/settings.js");
     assert.match(settings, /hostPackSettingsCardHtml/);
     assert.match(settings, /purchaseHost/);
     assert.match(settings, /btn-host-buy/);
     assert.match(ui, /btn-host-buy/);
-    assert.match(ui, /9,99/);
-    assert.match(ui, /7,00/);
+    assert.match(ui, /7,99/);
+    assert.match(ui, /5,00/);
     assert.match(ui, /3,00/);
     assert.match(ui, /hero: true/);
     assert.match(ui, /Le plus complet/);
@@ -105,13 +105,13 @@ describe("FEATURE-HOST-02A/02B — SKUs + carte Menu", () => {
     assert.match(src("js/config/premiumPacks.js"), /Maître de soirée/);
   });
 
-  it("privacy in-app : Maître 9,99 / 7,00 / 3,00, pas 12,99", () => {
+  it("privacy in-app : Maître 7,99 / 5,00 / 3,00, pas 12,99", () => {
     const host = PRIVACY_POLICY.sections.find((s) => s.heading === "Achat Maître de soirée");
     const hosting = PRIVACY_POLICY.sections.find((s) => s.heading === "Hébergement et sous-traitants");
-    assert.equal(PRIVACY_POLICY.updated, "28 novembre 2026");
+    assert.equal(PRIVACY_POLICY.updated, "7 décembre 2026");
     assert.ok(host);
-    assert.match(host.body, /9,99 € TTC/);
-    assert.match(host.body, /7,00 € TTC/);
+    assert.match(host.body, /7,99 € TTC/);
+    assert.match(host.body, /5,00 € TTC/);
     assert.match(host.body, /3,00 € TTC/);
     assert.match(host.body, /14 joueurs/);
     assert.match(hosting.body, /Maître de soirée/);

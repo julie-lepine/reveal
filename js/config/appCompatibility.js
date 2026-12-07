@@ -25,8 +25,10 @@ export const APP_VERSION = "1.0.3";
  * Build 2 : permet de relever le floor SQL à 2 une fois ce build disponible sur les
  * stores, pour forcer les builds 1 à se mettre à jour. Tant que le floor SQL reste
  * à 1, rien ne change pour personne - ne pas relever le floor avant la dispo store.
+ * Build 3 : jeux Hold Up et Bunker (Maître de soirée). Floor SQL inchangé : un ancien
+ * binaire ne connaît pas ces écrans et reste sur le salon (voir docs/LAUNCH.md).
  */
-export const APP_COMPATIBILITY_BUILD = 2;
+export const APP_COMPATIBILITY_BUILD = 3;
 
 /**
  * URLs stores (sans paramètres de tracking).

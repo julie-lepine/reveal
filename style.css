@@ -4410,6 +4410,8 @@ button.emoji-picker-preview__avatar:active{
 .game-grid .game-tile.tier,
 .game-grid .game-tile.wrong,
 .game-grid .game-tile.clutch,
+.game-grid .game-tile.holdup,
+.game-grid .game-tile.bunker,
 .game-grid .game-tile.drawit{
   background:transparent;
 }
