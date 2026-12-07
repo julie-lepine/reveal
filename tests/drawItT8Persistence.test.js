@@ -164,14 +164,14 @@ describe("Draw it ! T8 — caps / append / idempotence", () => {
     assert.match(read("supabase/feature-drawit-04-strokes.sql"), /DRAWIT_STROKE_TOO_LONG/);
   });
 
-  it("H. >25 strokes refusés", () => {
-    let current = session({ strokes: worstCaseSnapshot(), strokeSeq: 25 });
-    const applied = applyDrawItDurableAppend(current, stroke("s26", { seq: 26 }), {
+  it("H. au-delà du plafond (60) : trait refusé", () => {
+    let current = session({ strokes: worstCaseSnapshot(), strokeSeq: DRAW_IT_STROKE_MAX_COUNT });
+    const applied = applyDrawItDurableAppend(current, stroke("s-over", { seq: DRAW_IT_STROKE_MAX_COUNT + 1 }), {
       uid: DRAWER,
     });
     assert.equal(applied.ok, false);
     assert.equal(applied.reason, "stroke_cap");
-    assert.equal(applied.session.strokes.length, 25);
+    assert.equal(applied.session.strokes.length, DRAW_IT_STROKE_MAX_COUNT);
   });
 
   it("I–J. append conserve les strokes précédents", () => {
@@ -302,9 +302,9 @@ describe("Draw it ! T8 — clear / undo / taille", () => {
     assert.equal(retry.session.strokes.length, 1);
   });
 
-  it("Q. worst-case V1 reste sous l'enveloppe 48 Ko (RPC dédiée, pas contribute 16 Ko)", () => {
+  it("Q. worst-case (60 traits) reste sous l'enveloppe 96 Ko (RPC dédiée, pas contribute 16 Ko)", () => {
     const payload = JSON.stringify({ strokes: worstCaseSnapshot() });
-    assert.ok(payload.length < 48_000, payload.length);
+    assert.ok(payload.length < 96_000, payload.length);
     assert.ok(payload.length > 8_000, payload.length);
     assert.equal(downsampleDrawItStrokePoints(worstCaseSnapshot()[0].points).length, 80);
   });

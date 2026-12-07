@@ -6,6 +6,8 @@ import {
   applyDrawItPointer,
   canDrawOnDrawItCanvas,
   clientPointToNormalized,
+  DRAW_IT_STROKE_MAX_COUNT,
+  DRAW_IT_TOOL_ERASE,
   ensureDrawItBoardIdle,
   maybeResetDrawItBoard,
 } from "./drawItStrokes.js";
@@ -171,6 +173,7 @@ export function mountDrawItCanvas(hostEl, {
   onStrokePoints,
   onStrokeEnd,
   onEraseEnd,
+  onStrokeBlocked,
   createStrokeId,
   getBrush,
   onDrawingChange,
@@ -335,6 +338,17 @@ export function mountDrawItCanvas(hostEl, {
     if (!next?.currentStroke) {
       forceIdle();
       paint();
+      // Crayon refusé par le plafond de traits : le dire au dessinateur.
+      if (
+        getBrush?.()?.tool !== DRAW_IT_TOOL_ERASE &&
+        (next?.strokes?.length || 0) >= DRAW_IT_STROKE_MAX_COUNT
+      ) {
+        try {
+          onStrokeBlocked?.();
+        } catch {
+          /* message best-effort */
+        }
+      }
       return;
     }
     drawing = true;
@@ -433,8 +447,12 @@ export function mountDrawItCanvas(hostEl, {
     canvas.classList.toggle("draw-it-canvas--active", ok);
     canvas.classList.toggle("draw-it-canvas--erase", ok && getBrush?.()?.tool === "erase");
     canvas.style.pointerEvents = ok ? "auto" : "none";
-    canvas.style.setProperty("touch-action", "none");
-    hostEl.style.setProperty("touch-action", "none");
+    // Seul le dessinateur bloque le geste tactile : chez ceux qui devinent,
+    // un doigt posé sur le dessin doit encore faire défiler la page jusqu'au
+    // champ de réponse (le dessin occupe presque tout l'écran d'un téléphone).
+    const touchAction = ok ? "none" : "pan-y";
+    canvas.style.setProperty("touch-action", touchAction);
+    hostEl.style.setProperty("touch-action", touchAction);
     hostEl.classList.toggle("draw-it-canvas-host--locked", !ok);
   }
 

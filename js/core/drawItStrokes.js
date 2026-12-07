@@ -11,7 +11,8 @@ import {
 // Live T7 : buffer local long. Durable T8 : 80 points / stroke après downsample.
 export const DRAW_IT_STROKE_MAX_POINTS = 4096;
 export const DRAW_IT_DURABLE_STROKE_MAX_POINTS = 80;
-export const DRAW_IT_STROKE_MAX_COUNT = 25;
+// Plafond de traits par manche : 60 (comme le serveur, fix-drawit-stroke-cap-60.sql).
+export const DRAW_IT_STROKE_MAX_COUNT = 60;
 export const DRAW_IT_STROKE_MIN_DIST = 0.012;
 export const DRAW_IT_EDIT_LOG_MAX = 32;
 export const DRAW_IT_EDIT_DRAW = "draw";
@@ -574,6 +575,24 @@ export function ensureDrawItBoardIdle(board) {
   if (!board) return createEmptyDrawItBoard();
   if (!board.currentStroke && board.eraseMutation == null) return board;
   return { ...board, currentStroke: null, eraseMutation: null };
+}
+
+/** Seuil d'alerte du compteur de traits (traits restants). */
+export const DRAW_IT_STROKE_LOW_LEFT = 10;
+
+/**
+ * Compteur de traits affiché au dessinateur : sans lui, le plafond bloquait
+ * le crayon sans aucun message (« l'appli ne répond plus »).
+ */
+export function drawItStrokeBudget(strokes, max = DRAW_IT_STROKE_MAX_COUNT) {
+  const used = Math.min(max, Array.isArray(strokes) ? strokes.length : 0);
+  const left = Math.max(0, max - used);
+  const level = left === 0 ? "full" : left <= DRAW_IT_STROKE_LOW_LEFT ? "low" : "ok";
+  const label =
+    level === "full"
+      ? `${used}/${max} traits : gomme ou annule pour continuer`
+      : `${used}/${max} traits`;
+  return { used, max, left, level, label };
 }
 
 export function isDrawItToolsBusy({ drawing = false, currentStroke = null } = {}) {

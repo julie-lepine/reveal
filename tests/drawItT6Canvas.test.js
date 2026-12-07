@@ -119,7 +119,7 @@ describe("Draw it ! T6 — currentStroke local", () => {
     assert.ok(board.strokes[0].points.length >= 2);
   });
 
-  it("plafond 25 strokes : pas de 26e currentStroke", () => {
+  it("plafond de traits (60) : pas de trait de plus", () => {
     let board = createEmptyDrawItBoard();
     for (let i = 0; i < DRAW_IT_STROKE_MAX_COUNT; i += 1) {
       board = beginDrawItStroke(board, [0.1, 0.1]);
