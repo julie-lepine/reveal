@@ -17,7 +17,7 @@ describe("lastGamePodium", () => {
     ]);
   });
 
-  it("lastGamePodiumHtml affiche top 3 seulement", () => {
+  it("lastGamePodiumHtml : classement complet de la partie, médailles sur le podium", () => {
     const html = lastGamePodiumHtml({
       standings: [
         { name: "Ada", score: 30, rank: 1, emoji: "🦊", color: "#f00" },
@@ -29,8 +29,10 @@ describe("lastGamePodium", () => {
     assert.match(html, /Ada/);
     assert.match(html, /Bob/);
     assert.match(html, /Cara/);
-    assert.doesNotMatch(html, /Dan/);
-    assert.match(html, /Podium/);
+    assert.match(html, /Dan/);
+    assert.match(html, /Classement de la partie/);
+    assert.match(html, /🥇[\s\S]*🥈[\s\S]*🥉/);
+    assert.match(html, /party-ranking__medal">4</);
   });
 
   it("sans standings : chaîne vide", () => {

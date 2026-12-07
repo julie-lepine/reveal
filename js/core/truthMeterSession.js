@@ -698,6 +698,15 @@ export async function finishTruthMeterGameSession() {
   const { recordTruthMeterPlayed, setLastGame, setLobbyWaiting } = await import("./state.js");
   const { completeGameSession } = await import("./gameSync.js");
   const { navigate } = await import("./router.js");
+  // Classement de la partie : un bonus pour l'écran Résultats, jamais un blocage.
+  let standings = [];
+  try {
+    const { currentGameStandings } = await import("./gameScores.js");
+    const { serializeLastGameStandings } = await import("./lastGamePodium.js");
+    standings = serializeLastGameStandings(currentGameStandings("truthmeter"));
+  } catch (e) {
+    console.warn("REVEAL truthmeter classement:", e);
+  }
   const lastRound = session.lastRound;
 
   recordTruthMeterPlayed();
@@ -705,13 +714,14 @@ export async function finishTruthMeterGameSession() {
     gameId: "truthmeter",
     title: "TruthMeter",
     summary: `${total} manches · dernier verdict ${lastRound?.groupAvg ?? "-"}%`,
+    standings,
   });
   if (isGameSyncActive()) {
     try {
       await completeGameSession({ gameId: "truthmeter", screen: "results", state: {} });
     } catch (e) {
       console.warn("REVEAL completeGameSession:", e);
-      return { ok: false, reason: "complete-failed" };
+      return { ok: false, reason: "complete-failed", error: e };
     }
   } else {
     setLobbyWaiting();
@@ -777,7 +787,7 @@ export async function skipTruthMeterAuthorRound() {
 
   if (nextIdx >= total) {
     const finished = await finishTruthMeterGameSession();
-    if (!finished.ok) return { ok: false, reason: finished.reason };
+    if (!finished.ok) return { ok: false, reason: finished.reason, error: finished.error };
     return { ok: true, completed: true };
   }
 

@@ -41,7 +41,7 @@ import {
   replayTierNightLiveAfterSeriesEnd,
 } from "../core/tierNightSeriesExitNav.js";
 import { EXIT_GAME_LABEL } from "../core/exitGame.js";
-import { POST_GAME_FINISH_FAILED_LABEL } from "../core/postGameFinish.js";
+import { POST_GAME_FINISH_FAILED_LABEL, hostFailedLabel, noteHostActionError } from "../core/postGameFinish.js";
 import { resolveControversialItemForDisplay } from "../core/tierNightControversialDisplay.js";
 import { enterTierNightLivePrep } from "../core/tierNightLivePrepSession.js";
 import { TIER_NIGHT_LIVE_SERIES_PHASE_END } from "../core/tierNightLiveSeriesRuntime.js";
@@ -332,6 +332,7 @@ export function mountTierNightEnd(app) {
           console.warn("REVEAL completeGameSession:", e);
           if (!mount.isMounted()) return;
           if (!mount.isCurrentMount()) return;
+          noteHostActionError(e);
           finishFailed = true;
           render();
         }
@@ -427,7 +428,7 @@ export function mountTierNightEnd(app) {
       ? eveningRecapOtherGameButtonHtml({ id: "btn-tiernight-end-continue" })
       : `<button type="button" class="btn btn-primary" data-nav="results">Voir les résultats →</button>${
           finishFailed && realHost
-            ? `<p class="hint">${escapeHtml(POST_GAME_FINISH_FAILED_LABEL)}</p>`
+            ? `<p class="hint">${escapeHtml(hostFailedLabel(POST_GAME_FINISH_FAILED_LABEL))}</p>`
             : ""
         }`;
     const liveRestartHtml =

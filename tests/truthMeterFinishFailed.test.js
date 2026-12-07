@@ -111,7 +111,9 @@ describe("finishTruthMeterGameSession : envoi de la fin de partie", () => {
   it("échec : résultat « complete-failed » et aucune navigation", async () => {
     completeShouldFail = true;
     const out = await finishTruthMeterGameSession();
-    assert.deepEqual(out, { ok: false, reason: "complete-failed" });
+    assert.equal(out.ok, false);
+    assert.equal(out.reason, "complete-failed");
+    assert.ok(out.error, "l'erreur du serveur remonte à l'écran");
     assert.equal(completeMock.mock.callCount(), 1);
     assert.equal(navigateMock.mock.callCount(), 0);
   });
@@ -131,9 +133,12 @@ describe("Truth Meter : écran quand la fin de partie échoue", () => {
   it("« Passer cet auteur » au dernier tour remonte l'échec", () => {
     assert.match(
       session,
-      /const finished = await finishTruthMeterGameSession\(\);\s*if \(!finished\.ok\) return \{ ok: false, reason: finished\.reason \};/
+      /const finished = await finishTruthMeterGameSession\(\);\s*if \(!finished\.ok\) return \{ ok: false, reason: finished\.reason, error: finished\.error \};/
     );
-    assert.match(screen, /if \(res\?\.reason === "complete-failed"\) finishFailed = true;/);
+    assert.match(
+      screen,
+      /if \(res\?\.reason === "complete-failed"\) \{\s*noteHostActionError\(res\.error\);\s*finishFailed = true;\s*\}/
+    );
   });
 
   it("« Voir les résultats » : message et l'hôte reste sur le verdict", () => {
@@ -146,7 +151,7 @@ describe("Truth Meter : écran quand la fin de partie échoue", () => {
   it("le message est affiché sous les deux boutons", () => {
     assert.match(
       screen,
-      /finishFailed \? `<p class="hint">\$\{escapeHtml\(POST_GAME_FINISH_FAILED_LABEL\)\}<\/p>` : ""/
+      /finishFailed \? `<p class="hint">\$\{escapeHtml\(hostFailedLabel\(POST_GAME_FINISH_FAILED_LABEL\)\)\}<\/p>` : ""/
     );
     assert.match(screen, /"Voir les résultats →"\}\s*<\/button>[\s\S]{0,300}?\$\{finishFailedHtml\(\)\}/);
     assert.match(screen, /Passer cet auteur \(absent\)\s*<\/button>\$\{finishFailedHtml\(\)\}/);

@@ -5,6 +5,7 @@
  * perdre le doigt posé) : seules les zones autour sont mises à jour.
  * La bombe n'est jamais connue du téléphone avant l'explosion (serveur).
  */
+import { hostFailedLabel, noteHostActionError } from "../core/postGameFinish.js";
 import {
   HOLD_UP_BOMB_ANNOUNCE,
   HOLD_UP_COUNTDOWN_STEP_MS,
@@ -290,15 +291,23 @@ export function mountHoldUp(app) {
     if (s.phase === "done") {
       const last = isHoldUpLastRound(s);
       return `
-        ${advanceFailed ? `<p class="hint hint--warn">${last ? "Les résultats ne sont pas partis, réessaie !" : "La manche suivante n’est pas partie, réessaie !"}</p>` : ""}
+        ${advanceFailed ? `<p class="hint hint--warn">${hostFailedLabel(last ? "Les résultats ne sont pas partis, réessaie !" : "La manche suivante n’est pas partie, réessaie !")}</p>` : ""}
         <button type="button" class="btn btn-primary btn--spaced" id="hu-advance">${last ? "Voir les résultats →" : "Manche suivante →"}</button>`;
     }
     return "";
   }
 
+  /**
+   * Dernier HTML posé par zone (par élément : un rendu complet repart de zéro).
+   * On ne relit pas `innerHTML` : le navigateur le réécrit (disabled="", espaces…),
+   * la comparaison échouait toujours et chaque battement relançait les animations.
+   */
+  const lastHtml = new WeakMap();
   function setHtml(id, html) {
     const el = app.querySelector(`#${id}`);
-    if (el && el.innerHTML !== html) el.innerHTML = html;
+    if (!el || lastHtml.get(el) === html) return;
+    lastHtml.set(el, html);
+    el.innerHTML = html;
   }
 
   /** Mise à jour des zones (sans toucher à la zone de doigt). */
@@ -588,6 +597,7 @@ export function mountHoldUp(app) {
       const done = await commitHoldUpComplete();
       if (done?.ok === false) {
         if (done.reason === "in_flight") return;
+        noteHostActionError(done.error);
         advanceFailed = true;
         update();
         return;
@@ -601,6 +611,7 @@ export function mountHoldUp(app) {
       await holdUpStartNextRound();
     } catch (err) {
       console.warn("REVEAL holdup next round:", err);
+      noteHostActionError(err);
       advanceFailed = true;
     }
     update();

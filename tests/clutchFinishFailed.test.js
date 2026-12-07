@@ -38,7 +38,7 @@ describe("Clutch : fin de partie qui échoue", () => {
   it("le message est affiché sous le bouton de l'hôte", () => {
     assert.match(
       clutchSrc,
-      /finishFailed\s*\?\s*`<p class="hint">\$\{escapeHtml\(CLUTCH_FINISH_FAILED_LABEL\)\}<\/p>`/
+      /finishFailed\s*\?\s*`<p class="hint">\$\{escapeHtml\(hostFailedLabel\(CLUTCH_FINISH_FAILED_LABEL\)\)\}<\/p>`/
     );
     assert.match(sessionSrc, /CLUTCH_FINISH_FAILED_LABEL = "Les résultats ne sont pas partis, réessaie !"/);
   });

@@ -5,6 +5,7 @@
  * autres avant la révélation. Révélation en 3 temps : tirs, cachettes, sautés.
  * Les éliminés jouent en fantômes : ils visent encore (10 pts par touche).
  */
+import { hostFailedLabel, noteHostActionError } from "../core/postGameFinish.js";
 import {
   BUNKER_HOST_FORCE_MS,
   BUNKER_PICK_MS,
@@ -318,7 +319,7 @@ export function mountBunker(app) {
         return `<p class="hint bunker-wait">${isLast(s) ? "L'hôte affiche les résultats…" : "L'hôte lance la manche suivante…"}</p>`;
       }
       return `
-        ${advanceFailed ? `<p class="hint hint--warn">${isLast(s) ? "Les résultats ne sont pas partis, réessaie !" : "La manche suivante n’est pas partie, réessaie !"}</p>` : ""}
+        ${advanceFailed ? `<p class="hint hint--warn">${hostFailedLabel(isLast(s) ? "Les résultats ne sont pas partis, réessaie !" : "La manche suivante n’est pas partie, réessaie !")}</p>` : ""}
         <button type="button" class="btn btn-primary btn--spaced" id="bk-advance">${isLast(s) ? "Voir les résultats →" : "Manche suivante →"}</button>`;
     }
     if (s.phase === "start" && host && advanceFailed) {
@@ -327,9 +328,59 @@ export function mountBunker(app) {
     return "";
   }
 
+  /**
+   * Dernier HTML posé par zone (par élément : un rendu complet repart de zéro).
+   * On ne relit pas `innerHTML` : le navigateur le
+   * réécrit (disabled="", espaces…), la comparaison échouait toujours et chaque
+   * battement reconstruisait la zone, relançant les animations en boucle.
+   */
+  const lastHtml = new WeakMap();
   function setHtml(id, html) {
     const el = app.querySelector(`#${id}`);
-    if (el && el.innerHTML !== html) el.innerHTML = html;
+    if (!el || lastHtml.get(el) === html) return;
+    lastHtml.set(el, html);
+    el.innerHTML = html;
+  }
+
+  /**
+   * Grille : mise à jour case par case. Une case inchangée garde son élément (ses
+   * animations ne repartent pas) ; une case qui change garde son bouton et ne
+   * reçoit que ses nouvelles classes / son nouveau contenu.
+   */
+  const lastCells = [];
+  let lastGridEl = null;
+  function setGrid(html) {
+    const host = app.querySelector("#bk-grid");
+    if (!host) return;
+    const tpl = document.createElement("template");
+    tpl.innerHTML = html.trim();
+    const nextGrid = tpl.content.firstElementChild;
+    const grid = host.firstElementChild;
+    const nextCells = nextGrid ? [...nextGrid.children] : [];
+    if (
+      !nextGrid ||
+      !grid ||
+      grid !== lastGridEl ||
+      grid.getAttribute("style") !== nextGrid.getAttribute("style") ||
+      grid.children.length !== nextCells.length
+    ) {
+      lastHtml.delete(host);
+      setHtml("bk-grid", html);
+      lastGridEl = host.firstElementChild;
+      lastCells.length = 0;
+      nextCells.forEach((c) => lastCells.push(c.outerHTML));
+      return;
+    }
+    nextCells.forEach((next, i) => {
+      const sig = next.outerHTML;
+      if (lastCells[i] === sig) return;
+      lastCells[i] = sig;
+      const cur = grid.children[i];
+      if (cur.className !== next.className) cur.className = next.className;
+      cur.disabled = next.disabled;
+      cur.setAttribute("aria-label", next.getAttribute("aria-label") || "");
+      if (cur.innerHTML !== next.innerHTML) cur.innerHTML = next.innerHTML;
+    });
   }
 
   function update() {
@@ -360,7 +411,7 @@ export function mountBunker(app) {
 
     setHtml("bk-header", s.roundIdx >= 0 ? partyRoundDotsHtml(s.roundIdx, s.roundCount) : "");
     setHtml("bk-status", escapeHtml(statusText(s)));
-    setHtml("bk-grid", gridHtml(s));
+    setGrid(gridHtml(s));
     setHtml("bk-actions", actionsHtml(s));
     setHtml("bk-players", playersHtml(s));
     setHtml("bk-result", resultHtml(s));
@@ -464,6 +515,7 @@ export function mountBunker(app) {
       await bunkerStartNextRound();
     } catch (err) {
       console.warn("REVEAL bunker start:", err);
+      noteHostActionError(err);
       advanceFailed = true;
       startRequested = null;
       update();
@@ -537,6 +589,7 @@ export function mountBunker(app) {
       const done = await commitBunkerComplete();
       if (done?.ok === false) {
         if (done.reason === "in_flight") return;
+        noteHostActionError(done.error);
         advanceFailed = true;
         update();
         return;
@@ -550,6 +603,7 @@ export function mountBunker(app) {
       await bunkerStartNextRound();
     } catch (err) {
       console.warn("REVEAL bunker next round:", err);
+      noteHostActionError(err);
       advanceFailed = true;
     }
     update();

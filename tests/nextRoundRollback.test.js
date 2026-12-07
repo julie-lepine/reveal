@@ -69,7 +69,7 @@ describe("startRoundWithRollback", () => {
 function assertMessageShown(src) {
   assert.match(
     src,
-    /nextRoundFailed\s*\?\s*`<p class="hint">\$\{escapeHtml\(NEXT_ROUND_FAILED_LABEL\)\}<\/p>`/
+    /nextRoundFailed\s*\?\s*`<p class="hint">\$\{escapeHtml\(hostFailedLabel\(NEXT_ROUND_FAILED_LABEL\)\)\}<\/p>`/
   );
 }
 

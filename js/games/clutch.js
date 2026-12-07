@@ -1,3 +1,4 @@
+import { hostFailedLabel, noteHostActionError } from "../core/postGameFinish.js";
 import {
   CLUTCH_GRACE_MS,
   CLUTCH_HOST_EXTRA_WAIT_MS,
@@ -63,6 +64,8 @@ import {
   ensurePostGameScreen,
 } from "../core/gameSync.js";
 import { arch03LiveLog } from "../core/presenceUiLive.js";
+import { serializeLastGameStandings } from "../core/lastGamePodium.js";
+import { currentGameStandings } from "../core/gameScores.js";
 
 /** Pastille « X a tapé ! » (une ligne au-dessus du bouton) : emojis affichés au plus. */
 const CLUTCH_MAX_TAPPED_FACES = 5;
@@ -597,11 +600,11 @@ export function mountClutch(app) {
               ${roundIdx < totalRounds - 1 ? "Manche suivante →" : "Voir les résultats →"}
             </button>${
               nextRoundFailed
-                ? `<p class="hint">${escapeHtml(CLUTCH_NEXT_ROUND_FAILED_LABEL)}</p>`
+                ? `<p class="hint">${escapeHtml(hostFailedLabel(CLUTCH_NEXT_ROUND_FAILED_LABEL))}</p>`
                 : ""
             }${
               finishFailed
-                ? `<p class="hint">${escapeHtml(CLUTCH_FINISH_FAILED_LABEL)}</p>`
+                ? `<p class="hint">${escapeHtml(hostFailedLabel(CLUTCH_FINISH_FAILED_LABEL))}</p>`
                 : ""
             }`
           : `<p class="hint">En attente de l'hôte pour la suite…</p>`
@@ -719,6 +722,7 @@ export function mountClutch(app) {
           console.warn("REVEAL clutch manche suivante:", e);
           if (!mount.isMounted()) return;
           if (!mount.isCurrentMount()) return;
+          noteHostActionError(e);
           nextRoundFailed = true;
           render();
           return;
@@ -735,6 +739,7 @@ export function mountClutch(app) {
           gameId: "clutch",
           title: "Clutch",
           summary: `${totalRounds} manches · dernier gagnant : ${winner}`,
+          standings: serializeLastGameStandings(currentGameStandings("clutch")),
         });
         if (mp) {
           try {
@@ -746,6 +751,7 @@ export function mountClutch(app) {
             console.warn("REVEAL completeGameSession:", e);
             if (!mount.isMounted()) return;
             if (!mount.isCurrentMount()) return;
+            noteHostActionError(e);
             finishFailed = true;
             render();
           }

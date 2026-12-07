@@ -10,8 +10,8 @@ import {
   bindRestartGameButtons,
   resolveLastGameForRestart,
 } from "../core/restartGame.js";
-import { eveningGameLeaderboardsHtml } from "../core/gameScores.js";
-import { lastGamePodiumHtml } from "../core/lastGamePodium.js";
+import { eveningGameLeaderboardsHtml, currentGameStandings } from "../core/gameScores.js";
+import { lastGamePodiumHtml, serializeLastGameStandings } from "../core/lastGamePodium.js";
 import { formatPlayerWithBadge } from "../core/badges.js";
 import {
   isGameSyncActive,
@@ -24,12 +24,22 @@ import {
 import { refreshLobbyFromSupabase, onLobbyBundleUpdated } from "../core/supabaseLobby.js";
 import { bindReclaimHostButtons, reclaimHostCtaHtml } from "../core/reclaimHostCta.js";
 
+/**
+ * Classement manquant (invité dont la fin de partie de l'hôte n'est pas encore
+ * arrivée, ancien enregistrement) : on le reconstruit avec les points de CE jeu.
+ */
+function withFallbackStandings(last) {
+  if (!last?.gameId || (Array.isArray(last.standings) && last.standings.length)) return last;
+  const standings = serializeLastGameStandings(currentGameStandings(last.gameId));
+  return standings.length ? { ...last, standings } : last;
+}
+
 export function mountResults(app) {
   if (!requireLobbyPlay()) return null;
 
   function render() {
     const recap = getEveningRecap();
-    const last = resolveLastGameForRestart();
+    const last = withFallbackStandings(resolveLastGameForRestart());
     const status = getLobbyStatus();
     const gameId = getLobbyGameId();
     const podiumHtml = lastGamePodiumHtml(last);
@@ -37,8 +47,8 @@ export function mountResults(app) {
     const lastBlock = last
       ? `
     <div class="card card--frame results-last">
-      <p class="card-heading">Dernière partie</p>
-      <p class="evening-recap__title">${escapeHtml(last.title || last.gameId)}</p>
+      <p class="card-heading">Fin de partie</p>
+      <p class="evening-recap__title results-last__game">${escapeHtml(last.title || last.gameId)}</p>
       ${podiumHtml || `<p class="hint">${escapeHtml(last.summary || "")}</p>`}
       ${eveningRecapRestartButtonHtml(last)}
       ${eveningRecapOtherGameButtonHtml()}

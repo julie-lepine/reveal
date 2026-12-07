@@ -82,6 +82,14 @@ export const LOBBY_HEARTBEAT_MIN_MS = 60 * 1000;
 export const HOST_PRESENCE_STALE_MS = 120 * 1000;
 
 /**
+ * Seuil du téléphone pour se déclarer hôte remplaçant : 30 s de plus que le serveur.
+ * Sa copie du salon peut être en retard et son horloge décalée ; avec cette marge,
+ * il prend la main un peu après le serveur, jamais avant (sinon refus « réservée
+ * à l'hôte » sur « Manche suivante »).
+ */
+export const ACTING_HOST_CLIENT_STALE_MS = HOST_PRESENCE_STALE_MS + 30 * 1000;
+
+/**
  * ARCH-03b : seuil pour proposer / accepter un transfert réel de `lobbies.host_id`.
  * Volontairement > acting technique (120 s) pour éviter un transfert après une pause courte.
  */

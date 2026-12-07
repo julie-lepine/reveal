@@ -26,7 +26,7 @@ import {
   setLastGame,
   snapshotEveningScores,
 } from "../core/state.js";
-import { NEXT_ROUND_FAILED_LABEL, POST_GAME_FINISH_FAILED_LABEL } from "../core/postGameFinish.js";
+import { NEXT_ROUND_FAILED_LABEL, POST_GAME_FINISH_FAILED_LABEL, hostFailedLabel, noteHostActionError } from "../core/postGameFinish.js";
 import { getLobbyParticipants } from "../core/lobby.js";
 import { getActivePlayers, getActivePlayerNames } from "../core/players.js";
 import { setLobbyPlaying, setLobbyWaiting } from "../core/lobby.js";
@@ -54,6 +54,8 @@ import { voteConfirmChrome, pickForVoteConfirm } from "../core/voteConfirm.js";
 import { createSyncPending } from "../core/syncPending.js";
 import { arch03AhLogSkipDecision } from "../core/arch03ActingHostDebug.js";
 import { watchLobbyDepartures } from "../core/lobbyDepartureWatch.js";
+import { serializeLastGameStandings } from "../core/lastGamePodium.js";
+import { currentGameStandings } from "../core/gameScores.js";
 
 const DILEMMA_VS_SRC = "js/games/dilemma-vs.svg";
 
@@ -300,6 +302,7 @@ export function mountDilemma(app) {
         // Rien n'est parti : l'hôte reste sur le verdict, comme les invités.
         console.warn("REVEAL dilemma manche suivante:", e);
         if (unmounted) return;
+        noteHostActionError(e);
         nextRoundFailed = true;
         syncFromSession();
         render();
@@ -321,6 +324,7 @@ export function mountDilemma(app) {
         gameId: "dilemma",
         title: "Dilemma",
         summary: `${total} dilemmes · dernière manche ${pctA}% option A`,
+        standings: serializeLastGameStandings(currentGameStandings("dilemma")),
       });
       const sessionBeforeReset = getDilemmaSession();
       const resetDm = await resetDilemmaAfterGame({ syncRemote: false });
@@ -341,6 +345,7 @@ export function mountDilemma(app) {
           console.warn("REVEAL completeGameSession:", e);
           saveStatePatch({ dilemmaGame: sessionBeforeReset });
           if (unmounted) return;
+          noteHostActionError(e);
           finishFailed = true;
           syncFromSession();
           render();
@@ -432,7 +437,7 @@ export function mountDilemma(app) {
           <span id="dilemma-pct-a" class="dilemma__pct">${pctADisplay}%</span>
         </div>
         <div class="progress">
-          <div class="progress-fill dilemma__bar-a" id="dilemma-bar-a" style="width:${widthA}%"></div>
+          <div class="progress-fill dilemma__bar-a" id="dilemma-bar-a" data-bar-static style="width:${widthA}%"></div>
         </div>
       </div>
       <div class="dilemma__result-row ${majority === "B" ? "dilemma__result-row--winner" : ""}">
@@ -441,7 +446,7 @@ export function mountDilemma(app) {
           <span id="dilemma-pct-b" class="dilemma__pct">${pctBDisplay}%</span>
         </div>
         <div class="progress">
-          <div class="progress-fill dilemma__bar-b" id="dilemma-bar-b" style="width:${widthB}%"></div>
+          <div class="progress-fill dilemma__bar-b" id="dilemma-bar-b" data-bar-static style="width:${widthB}%"></div>
         </div>
       </div>
       <p class="hint muted">${total} vote${total > 1 ? "s" : ""}</p>
@@ -467,11 +472,11 @@ export function mountDilemma(app) {
           ${roundIdx < totalRounds - 1 ? "Manche suivante →" : "Voir les résultats →"}
         </button>${
               nextRoundFailed
-                ? `<p class="hint">${escapeHtml(NEXT_ROUND_FAILED_LABEL)}</p>`
+                ? `<p class="hint">${escapeHtml(hostFailedLabel(NEXT_ROUND_FAILED_LABEL))}</p>`
                 : ""
             }${
               finishFailed
-                ? `<p class="hint">${escapeHtml(POST_GAME_FINISH_FAILED_LABEL)}</p>`
+                ? `<p class="hint">${escapeHtml(hostFailedLabel(POST_GAME_FINISH_FAILED_LABEL))}</p>`
                 : ""
             }`
           : `<p class="hint">En attente de l'hôte pour la suite…</p>`

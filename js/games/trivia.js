@@ -17,7 +17,7 @@ import {
   triviaHasDepartedExpectedPlayer,
 } from "../core/triviaPresentPlayers.js";
 import { getLocalDisplayName, recordTriviaPlayed, saveStatePatch, setLastGame } from "../core/state.js";
-import { POST_GAME_FINISH_FAILED_LABEL } from "../core/postGameFinish.js";
+import { POST_GAME_FINISH_FAILED_LABEL, hostFailedLabel, noteHostActionError } from "../core/postGameFinish.js";
 import { showAppAlert } from "../core/dialog.js";
 import { navigate } from "../core/router.js";
 import { escapeHtml, pageShell, resetPageScroll } from "../core/ui.js";
@@ -516,7 +516,7 @@ export function mountTrivia(app) {
 
   /** Message sous « Voir les résultats » quand la fin de partie n'est pas partie. */
   function finishFailedHtml() {
-    return finishFailed ? `<p class="hint">${escapeHtml(POST_GAME_FINISH_FAILED_LABEL)}</p>` : "";
+    return finishFailed ? `<p class="hint">${escapeHtml(hostFailedLabel(POST_GAME_FINISH_FAILED_LABEL))}</p>` : "";
   }
 
   async function showEveningResults() {
@@ -544,6 +544,7 @@ export function mountTrivia(app) {
         console.warn("REVEAL completeGameSession:", e);
         if (!mount.isMounted()) return;
         if (!mount.isCurrentMount()) return;
+        noteHostActionError(e);
         finishFailed = true;
         render();
       }

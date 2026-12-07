@@ -28,6 +28,8 @@ import {
   POST_GAME_FINISH_FAILED_LABEL,
   REVEAL_FAILED_LABEL,
   VOTE_START_FAILED_LABEL,
+  hostFailedLabel,
+  noteHostActionError,
 } from "../core/postGameFinish.js";
 import { getLobbyParticipants } from "../core/lobby.js";
 import { getActivePlayerNames, getActivePlayers, getNpcPlayers } from "../core/players.js";
@@ -62,6 +64,8 @@ import {
   wrongAnswerAuthorNames,
   wrongAnswerSubmitDisabled,
 } from "../core/wrongAnswerUiRefresh.js";
+import { serializeLastGameStandings } from "../core/lastGamePodium.js";
+import { currentGameStandings } from "../core/gameScores.js";
 
 /** Logs ciblés : `globalThis.__REVEAL_DEBUG_WAO02 = true` puis reproduire le scénario. */
 function wao02Log(event, detail) {
@@ -214,6 +218,7 @@ export function mountWrongAnswer(app) {
       // et un message lui dit de réessayer. Avant : aucune erreur attrapée, aucun message.
       console.warn("REVEAL wronganswer passage au vote:", err);
       if (getWrongAnswerSession().phase === "answer") {
+        noteHostActionError(err);
         voteStartFailed = true;
         showHostFailedHint();
       }
@@ -272,6 +277,7 @@ export function mountWrongAnswer(app) {
       console.warn("REVEAL wronganswer verdict:", err);
       if (getWrongAnswerSession().phase !== "reveal") {
         restoreEveningScores(eveningBefore);
+        noteHostActionError(err);
         revealFailed = true;
         showHostFailedHint();
       }
@@ -339,7 +345,7 @@ export function mountWrongAnswer(app) {
       }
       <p class="hint" id="wrong-answer-status" style="text-align:center">${escapeHtml(status)}</p>
       <div id="wrong-answer-host-slot">${hostSlotInner}</div>
-      <p class="hint" id="wrong-answer-host-failed"${voteStartFailed ? "" : " hidden"}>${escapeHtml(VOTE_START_FAILED_LABEL)}</p>`;
+      <p class="hint" id="wrong-answer-host-failed"${voteStartFailed ? "" : " hidden"}>${escapeHtml(hostFailedLabel(VOTE_START_FAILED_LABEL))}</p>`;
   }
 
   function votingHtml() {
@@ -403,7 +409,7 @@ export function mountWrongAnswer(app) {
           : ""
       }
       </div>
-      <p class="hint" id="wrong-vote-host-failed"${revealFailed ? "" : " hidden"}>${escapeHtml(REVEAL_FAILED_LABEL)}</p>`;
+      <p class="hint" id="wrong-vote-host-failed"${revealFailed ? "" : " hidden"}>${escapeHtml(hostFailedLabel(REVEAL_FAILED_LABEL))}</p>`;
   }
 
   /**
@@ -461,11 +467,11 @@ export function mountWrongAnswer(app) {
               ${roundIdx < totalRounds - 1 ? "Manche suivante →" : "Voir les résultats →"}
             </button>${
               nextRoundFailed
-                ? `<p class="hint">${escapeHtml(NEXT_ROUND_FAILED_LABEL)}</p>`
+                ? `<p class="hint">${escapeHtml(hostFailedLabel(NEXT_ROUND_FAILED_LABEL))}</p>`
                 : ""
             }${
               finishFailed
-                ? `<p class="hint">${escapeHtml(POST_GAME_FINISH_FAILED_LABEL)}</p>`
+                ? `<p class="hint">${escapeHtml(hostFailedLabel(POST_GAME_FINISH_FAILED_LABEL))}</p>`
                 : ""
             }`
           : `<p class="hint">En attente de l'hôte pour la suite…</p>`
@@ -763,6 +769,7 @@ export function mountWrongAnswer(app) {
           console.warn("REVEAL wronganswer manche suivante:", e);
           if (!mount.isMounted()) return;
           if (!mount.isCurrentMount()) return;
+          noteHostActionError(e);
           nextRoundFailed = true;
           syncFromSession();
           render();
@@ -782,6 +789,7 @@ export function mountWrongAnswer(app) {
           gameId: "wronganswer",
           title: "Wrong Answer Only",
           summary: `${totalRounds} manches · pire réponse : ${worst || "-"}`,
+          standings: serializeLastGameStandings(currentGameStandings("wronganswer")),
         });
         if (mp) {
           try {
@@ -794,6 +802,7 @@ export function mountWrongAnswer(app) {
             console.warn("REVEAL completeGameSession:", e);
             if (!mount.isMounted()) return;
             if (!mount.isCurrentMount()) return;
+            noteHostActionError(e);
             finishFailed = true;
             render();
           }

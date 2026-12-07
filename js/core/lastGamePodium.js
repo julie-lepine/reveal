@@ -23,15 +23,17 @@ export function serializeLastGameStandings(standings = []) {
 }
 
 /**
- * Podium de la dernière partie (écran résultats).
- * Affiche le top 3 (rangs ≤ 3, ex æquo inclus).
+ * Fin de partie (écran résultats) : classement complet de la partie qui vient de
+ * se terminer, médailles sur le podium (ex æquo inclus), comme Hold Up / Bunker.
+ * Révélation du dernier au premier, une fois par partie.
  */
 export function lastGamePodiumHtml(lastGame) {
-  const standings = Array.isArray(lastGame?.standings) ? lastGame.standings : [];
-  const podium = standings.filter((p) => Number(p.rank) > 0 && Number(p.rank) <= 3);
-  if (!podium.length) return "";
+  const standings = (Array.isArray(lastGame?.standings) ? lastGame.standings : []).filter(
+    (p) => Number(p.rank) > 0
+  );
+  if (!standings.length) return "";
 
-  const winners = winnersAtRank(podium, 1);
+  const winners = winnersAtRank(standings, 1);
   const winnerNames = formatNameList(winners.map((w) => w.name));
   const multi = winners.length > 1;
   const score = winners[0]?.score ?? 0;
@@ -41,26 +43,26 @@ export function lastGamePodiumHtml(lastGame) {
       : `<p class="hint hottake-final__summary">👑 <strong>${escapeHtml(winnerNames)}</strong> remporte avec <strong>${score} pts</strong>.</p>`
     : "";
 
-  // Même révélation que Hold Up / Bunker : du 3e au 1er, une fois par partie.
   const animate = shouldRevealRanking(
     `podium:${lastGame?.gameId || ""}:${lastGame?.at || ""}`,
-    podium
+    standings
   );
-  const n = podium.length;
+  const n = standings.length;
 
   return `
-    <h3 class="section-title">Podium</h3>
+    <h3 class="section-title">Classement de la partie</h3>
     ${summary}
-    <div class="trivia-results__podium">
-      ${podium
+    <div class="party-ranking${animate ? "" : " party-ranking--static"}" role="list">
+      ${standings
         .map((player, i) => {
           const reveal = rankingRevealAttrs(i, n, animate);
+          const rank = Number(player.rank);
           return `
-        <div class="trivia-results__row ${player.rank <= 3 ? "trivia-results__row--winner" : ""} ${player.rank === 1 ? "trivia-results__row--champion" : ""}${reveal.cls}"${reveal.style}>
-          <span class="trivia-results__medal">${medalForCompetitionRank(player.rank)}</span>
+        <div class="party-ranking__row${rank === 1 ? " party-ranking__row--champion" : ""}${reveal.cls}" role="listitem"${reveal.style}>
+          <span class="party-ranking__medal">${medalForCompetitionRank(rank) === "•" ? rank : medalForCompetitionRank(rank)}</span>
           ${playerAvatarHtml(player)}
-          ${playerNameHtml(player, "player-name trivia-results__name")}
-          <span class="trivia-results__score">${player.score} pts</span>
+          ${playerNameHtml(player, "player-name party-ranking__name")}
+          <span class="party-ranking__score">${player.score} pts</span>
         </div>`;
         })
         .join("")}

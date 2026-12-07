@@ -41,7 +41,7 @@ describe("Tier Night : fin de partie qui échoue côté hôte", () => {
     assert.equal(POST_GAME_FINISH_FAILED_LABEL, "Les résultats ne sont pas partis, réessaie !");
     assert.match(
       src,
-      /data-nav="results">Voir les résultats →<\/button>\$\{\s*finishFailed && realHost\s*\?\s*`<p class="hint">\$\{escapeHtml\(POST_GAME_FINISH_FAILED_LABEL\)\}<\/p>`/
+      /data-nav="results">Voir les résultats →<\/button>\$\{\s*finishFailed && realHost\s*\?\s*`<p class="hint">\$\{escapeHtml\(hostFailedLabel\(POST_GAME_FINISH_FAILED_LABEL\)\)\}<\/p>`/
     );
   });
 });

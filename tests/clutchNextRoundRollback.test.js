@@ -121,6 +121,6 @@ describe("Clutch : « Manche suivante » qui échoue", () => {
       src,
       /try \{\s*await startClutchRound\(roundIdx \+ 1\);\s*\} catch \(e\) \{[\s\S]*?nextRoundFailed = true;\s*render\(\);\s*return;/
     );
-    assert.match(src, /nextRoundFailed\s*\?\s*`<p class="hint">\$\{escapeHtml\(CLUTCH_NEXT_ROUND_FAILED_LABEL\)\}<\/p>`/);
+    assert.match(src, /nextRoundFailed\s*\?\s*`<p class="hint">\$\{escapeHtml\(hostFailedLabel\(CLUTCH_NEXT_ROUND_FAILED_LABEL\)\)\}<\/p>`/);
   });
 });
