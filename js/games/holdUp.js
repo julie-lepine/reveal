@@ -12,8 +12,9 @@ import {
   HOLD_UP_MAX_RUN_MS,
   HOLD_UP_TOLERANCE_MS,
   computeHoldUpAwards,
+  formatHoldUpLive,
   formatHoldUpPoints,
-  holdUpPot,
+  holdUpLiveValue,
 } from "../../data/holdUp.js";
 import {
   commitHoldUpComplete,
@@ -374,8 +375,8 @@ export function mountHoldUp(app) {
       if (gauge) gauge.style.transform = "scaleX(0)";
     } else {
       const mine = myRelease(s);
-      const shown = mine ? mine.pts : holdUpPot(elapsed);
-      const text = formatHoldUpPoints(shown);
+      // En direct : une décimale (le chiffre bouge sans arrêt) ; encaissé : entier.
+      const text = mine ? formatHoldUpPoints(mine.pts) : formatHoldUpLive(holdUpLiveValue(elapsed));
       if (counter.textContent !== text) counter.textContent = text;
       counter.className = `holdup-counter holdup-counter--run${mine ? " holdup-counter--cashed" : ""}`;
       if (gauge) {

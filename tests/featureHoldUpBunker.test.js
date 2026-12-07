@@ -31,7 +31,9 @@ const {
   HOLD_UP_ROUND_PRESETS,
   computeHoldUpAwards,
   drawHoldUpBomb,
+  formatHoldUpLive,
   formatHoldUpPoints,
+  holdUpLiveValue,
   holdUpMsForPoints,
   holdUpPot,
 } = await import("../data/holdUp.js");
@@ -119,10 +121,42 @@ describe("Hold Up — barème ×0,3", () => {
     for (const n of buckets) assert.ok(n > 800 && n < 1200, `tranche déséquilibrée : ${n}`);
   });
 
-  it("affichage entier (pas de virgule) et manches 3 / 5 / 7", () => {
+  it("points encaissés entiers et manches 3 / 5 / 7", () => {
     assert.equal(formatHoldUpPoints(12.9), "12");
     assert.equal(formatHoldUpPoints(-3), "0");
     assert.deepEqual(HOLD_UP_ROUND_PRESETS, [3, 5, 7]);
+  });
+
+  it("compteur en direct à une décimale, tronquée", () => {
+    assert.equal(formatHoldUpLive(1), "1,0");
+    assert.equal(formatHoldUpLive(7.89), "7,8");
+    assert.equal(formatHoldUpLive(10.2), "10,2");
+    assert.equal(formatHoldUpLive(29.99), "29,9");
+    assert.equal(holdUpLiveValue(0), 0);
+    assert.equal(holdUpLiveValue(500), 1, "plancher 1,0 dès le départ");
+  });
+
+  it("la partie entière affichée = les points encaissés, à chaque instant", () => {
+    for (let ms = 1; ms <= HOLD_UP_MAX_RUN_MS; ms += 13) {
+      const shown = formatHoldUpLive(holdUpLiveValue(ms));
+      assert.equal(Number(shown.split(",")[0]), holdUpPot(ms), `à ${ms} ms : ${shown} ≠ ${holdUpPot(ms)}`);
+    }
+  });
+
+  it("le chiffre bouge : après le plancher « 1,0 », jamais plus de 0,6 s figé", () => {
+    // Plancher du barème (1 point minimum) : 1,0 jusqu'à ~2,2 s, puis ça monte.
+    const floorEnd = holdUpMsForPoints(1);
+    assert.ok(floorEnd > 2100 && floorEnd < 2300);
+    let last = formatHoldUpLive(holdUpLiveValue(floorEnd));
+    let since = floorEnd;
+    for (let ms = floorEnd; ms <= HOLD_UP_MAX_RUN_MS; ms += 10) {
+      const text = formatHoldUpLive(holdUpLiveValue(ms));
+      if (text !== last) {
+        assert.ok(ms - since <= 600, `figé ${ms - since} ms sur ${last}`);
+        last = text;
+        since = ms;
+      }
+    }
   });
 
   it("le miroir SQL utilise le même barème et le même tirage", () => {

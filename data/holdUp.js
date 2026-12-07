@@ -52,9 +52,23 @@ export function drawHoldUpBomb(random = Math.random) {
 export const HOLD_UP_MAX_RUN_MS = holdUpMsForPoints(HOLD_UP_BOMB_MAX_POINTS);
 
 /**
- * Affichage du compteur : un seul formateur pour tout l'écran (entier).
- * Variante possible (non activée) : une décimale, voir rapport de livraison.
+ * Valeur continue du compteur (une décimale à l'écran). Sa partie entière vaut
+ * toujours holdUpPot(ms) : c'est ce qu'on encaisse en lâchant.
  */
+export function holdUpLiveValue(ms) {
+  const n = Number(ms);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  const s = n / 1000;
+  return Math.max(1, HOLD_UP_SCALE * (s + 0.24 * s * s));
+}
+
+/** Compteur en direct : une décimale tronquée (« 7,8 » → on encaisse 7). */
+export function formatHoldUpLive(value) {
+  const tenths = Math.floor(Math.max(0, Number(value) || 0) * 10 + 1e-9);
+  return `${Math.floor(tenths / 10)},${tenths % 10}`;
+}
+
+/** Points encaissés, bombes, scores : entiers. */
 export function formatHoldUpPoints(points) {
   const n = Math.max(0, Math.floor(Number(points) || 0));
   return String(n);

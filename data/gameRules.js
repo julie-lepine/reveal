@@ -115,16 +115,16 @@ export const GAME_RULES = {
   holdup: {
     title: "Hold Up",
     emoji: "💣",
-    but: "Tout le monde garde le doigt posé, un compteur de points grimpe… et une bombe explose à un moment secret. Lâche avant le boom pour encaisser ce qu'affiche le compteur.",
+    but: "Tout le monde garde le doigt posé, un compteur de points grimpe… et une bombe explose à un moment secret. Lâche avant le boom pour encaisser le compteur (sa partie entière).",
     etapes: [
       "Chacun pose le doigt sur la zone. Quand tout le monde tient : 3, 2, 1…",
       "Le compteur de points monte, de plus en plus vite.",
       "Ça explose au hasard entre 1 et 30 points : personne ne sait quand.",
-      "Lève le doigt pour encaisser les points affichés à ce moment-là.",
+      "Lève le doigt pour encaisser : tu gardes la partie entière du compteur (7,8 → 7).",
       "Toujours posé au moment du boom : 0 point pour la manche.",
     ],
     points: [
-      "Tu gagnes les points affichés quand tu lâches (1 à 29).",
+      "Tu gagnes la partie entière du compteur quand tu lâches (1 à 29).",
       "Encore posé au boom : 0.",
       "Fin de partie : distinctions Trouillard, Sang-froid et Kamikaze.",
     ],
