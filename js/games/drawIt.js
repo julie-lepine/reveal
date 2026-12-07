@@ -67,6 +67,7 @@ import {
   createDrawItRecapBoardFromSession,
   ensureDrawItBoardIdle,
   isDrawItToolsBusy,
+  drawItStrokeBudget,
   DRAW_IT_TOOL_DRAW,
   DRAW_IT_TOOL_ERASE,
   resetDrawItBrushToDraw,
@@ -228,6 +229,9 @@ export function mountDrawIt(app) {
       onStrokeStart: (stroke) => {
         startDrawItLiveStroke(stroke);
         syncToolButtons();
+      },
+      onStrokeBlocked: () => {
+        flashStrokeCap();
       },
       onStrokePoints: (strokeId, points) => {
         bufferDrawItLivePoints(strokeId, points);
@@ -673,6 +677,28 @@ export function mountDrawIt(app) {
     const clearEl = root.querySelector("#draw-it-clear");
     if (undoEl) undoEl.disabled = busy || !(board.strokes || []).length;
     if (clearEl) clearEl.disabled = busy || !(board.strokes || []).length;
+    syncStrokeCount();
+  }
+
+  function syncStrokeCount() {
+    const el = app.querySelector("#draw-it-stroke-count");
+    if (!el) return;
+    const budget = drawItStrokeBudget(board?.strokes);
+    if (el.textContent !== budget.label) el.textContent = budget.label;
+    el.dataset.level = budget.level;
+  }
+
+  /** Crayon posé alors que le plafond est atteint : on fait clignoter le compteur. */
+  let strokeCapFlashTimer = null;
+  function flashStrokeCap() {
+    const el = app.querySelector("#draw-it-stroke-count");
+    if (!el) return;
+    syncStrokeCount();
+    el.classList.remove("is-flash");
+    void el.offsetWidth;
+    el.classList.add("is-flash");
+    clearTimeout(strokeCapFlashTimer);
+    strokeCapFlashTimer = setTimeout(() => el.classList.remove("is-flash"), 1200);
   }
 
   function toolsHtml(session) {
@@ -680,6 +706,7 @@ export function mountDrawIt(app) {
       return "";
     }
     const color = escapeHtml(resolveDrawItToolColor(brush.color));
+    const budget = drawItStrokeBudget(board?.strokes);
     const widths = DRAW_IT_TOOL_WIDTHS.map(
       (entry) => `
         <button type="button" class="draw-it-width${
@@ -709,6 +736,8 @@ export function mountDrawIt(app) {
           <button type="button" class="btn btn-ghost draw-it-tools__btn" id="draw-it-clear"
             aria-label="Tout effacer" title="Tout effacer">🗑️ Tout effacer</button>
         </div>
+        <p class="draw-it-tools__count" id="draw-it-stroke-count" aria-live="polite"
+          data-level="${budget.level}">${escapeHtml(budget.label)}</p>
       </div>`;
   }
 

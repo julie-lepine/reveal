@@ -505,7 +505,7 @@ describe("Draw it ! T9 — guards / isolation / régressions", () => {
     assert.ok(undoFn.indexOf("broadcastDrawItLiveUndo") < undoFn.indexOf("rpcUndoDrawItStroke"));
   });
 
-  it("R. worst-case V1 reste sous l'enveloppe T8", () => {
+  it("R. worst-case (60 traits) reste sous l'enveloppe T8 (96 Ko)", () => {
     const payloadSize = JSON.stringify({
       strokes: Array.from({ length: strokes.DRAW_IT_STROKE_MAX_COUNT }, (_, i) => ({
         strokeId: `s${i}`,
@@ -519,7 +519,7 @@ describe("Draw it ! T9 — guards / isolation / régressions", () => {
         ]),
       })),
     }).length;
-    assert.ok(payloadSize < 48_000, payloadSize);
+    assert.ok(payloadSize < 96_000, payloadSize);
   });
 });
 

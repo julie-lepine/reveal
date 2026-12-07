@@ -12,6 +12,7 @@ import { drawItSyncedNowMs } from "./drawItRound.js";
 import {
   canDrawOnDrawItCanvas,
   completedDrawItStrokesFromSession,
+  DRAW_IT_STROKE_MAX_COUNT,
   sanitizeEraseStrokeIds,
   sanitizeEraseReplacements,
   sanitizeEraseOperationId,
@@ -127,14 +128,14 @@ export function syncDrawItLiveIdentity(state, session = {}) {
 }
 
 function validEraseStrokeIds(ids) {
-  if (!Array.isArray(ids) || !ids.length || ids.length > 25) return false;
+  if (!Array.isArray(ids) || !ids.length || ids.length > DRAW_IT_STROKE_MAX_COUNT) return false;
   const clean = sanitizeEraseStrokeIds(ids);
   return clean.length === ids.length;
 }
 
 function validEraseSegmentReplacements(replacements, operationId) {
   if (!sanitizeEraseOperationId(operationId)) return false;
-  if (!Array.isArray(replacements) || !replacements.length || replacements.length > 25) {
+  if (!Array.isArray(replacements) || !replacements.length || replacements.length > DRAW_IT_STROKE_MAX_COUNT) {
     return false;
   }
   const clean = sanitizeEraseReplacements(replacements);
@@ -146,7 +147,7 @@ function validEraseUndoPayload(payload) {
   const restored = completedDrawItStrokesFromSession({
     strokes: payload?.restoredStrokes,
   });
-  if (!restored.length || restored.length > 25) return false;
+  if (!restored.length || restored.length > DRAW_IT_STROKE_MAX_COUNT) return false;
   if (!Array.isArray(payload?.removedFragmentIds)) return false;
   const removed = sanitizeEraseStrokeIds(payload.removedFragmentIds);
   return removed.length === payload.removedFragmentIds.length;

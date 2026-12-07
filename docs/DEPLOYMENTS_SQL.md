@@ -1107,3 +1107,16 @@ Audit badges, classement et stats (tmp/audit-badges-classement-stats.md) n°1 : 
 | Prod | appliquée le 2026-11-25 (migration `fix_game_sessions_host_only`, version 20261125213522) · contrôle : les 3 règles d'écriture exigent `is_lobby_host(lobby_id) AND auth.uid() = host_id`, lecture inchangée ; aucun salon ouvert au moment de l'application |
 
 **Statut** : repo ✅ · essai ✅ · prod ✅.
+
+## 60. Draw it ! — plafond de traits par manche relevé de 25 à 60
+
+Retour de partie (2026-12-07) : un dessinateur était bloqué à 25 traits, sans message. La gomme partielle coupe un trait en morceaux qui comptent chacun, donc la limite arrivait vite.
+
+| Élément | Valeur |
+| ------- | ------ |
+| Migration | [`fix-drawit-stroke-cap-60.sql`](../supabase/fix-drawit-stroke-cap-60.sql) : relit `append_drawit_stroke`, `erase_drawit_strokes`, `erase_drawit_segments` et `undo_drawit_erase` en place, remplace le plafond 25 par 60 et les réinstalle (droits conservés, idempotent) |
+| Appli | `DRAW_IT_STROKE_MAX_COUNT = 60` (`js/core/drawItStrokes.js`), gardes live alignées (`js/core/drawItLive.js`), compteur de traits et message de limite pour le dessinateur. À publier **après** la migration |
+| Contrat | `tests/drawItStrokeCap60.test.js` |
+| Prod | appliquée le 2026-12-07 (migration `fix_drawit_stroke_cap_60`, version 20261207173407) · contrôle : plus aucun 25 dans les 4 fonctions, 60 aux mêmes endroits (1 + 5 + 1 + 2 occurrences), une seule version de chaque, droits et SECURITY DEFINER / search_path inchangés |
+
+**Statut** : repo ✅ · prod ✅ · appli à publier.

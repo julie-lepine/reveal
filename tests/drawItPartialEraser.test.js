@@ -428,17 +428,17 @@ describe("Draw it ! gomme partielle — live / durable / recap", () => {
 });
 
 describe("Draw it ! gomme partielle — caps / sécurité", () => {
-  it("T. cap 25 : une gomme ne crée pas plus de 25 strokes", () => {
-    const many = Array.from({ length: 24 }, (_, i) =>
+  it("T. plafond : une gomme ne dépasse pas DRAW_IT_STROKE_MAX_COUNT traits", () => {
+    const many = Array.from({ length: DRAW_IT_STROKE_MAX_COUNT - 1 }, (_, i) =>
       stroke(`keep${i}`, {
         seq: i + 1,
         points: [
-          [0.01, 0.01 + i * 0.01],
-          [0.02, 0.01 + i * 0.01],
+          [0.01, 0.01 + i * 0.005],
+          [0.02, 0.01 + i * 0.005],
         ],
       })
     );
-    const line = stroke("s1", { seq: 25 });
+    const line = stroke("s1", { seq: DRAW_IT_STROKE_MAX_COUNT });
     const mutation = computeDrawItPartialErase(
       [...many, line],
       [[0.5, 0.5]],
