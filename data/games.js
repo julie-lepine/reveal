@@ -1,6 +1,10 @@
 import { TRAITRE_MIN_PLAYERS } from "./traitre.js";
 
-/** Catalogue des jeux affichés dans le menu. `enabled: false` → section « Bientôt » (gameSelect). */
+/**
+ * Catalogue des jeux affichés dans le menu (grille 2 colonnes, dans cet ordre).
+ * `enabled: false` → section « Bientôt » (gameSelect).
+ * Hold Up (3e) et Bunker (10e) sont volontairement espacés : jamais sur la même ligne.
+ */
 export const GAMES = [
   {
     id: "traitre-prep",
@@ -23,6 +27,19 @@ export const GAMES = [
     borderGradient:
       "linear-gradient(145deg, #22D3EE 0%, #A78BFA 48%, #2B2D66 100%)",
     enabled: true,
+  },
+  {
+    id: "holdup-prep",
+    title: "Hold Up",
+    desc: "Garde le doigt posé, lâche avant que la bombe explose",
+    emoji: "💣",
+    cssClass: "holdup",
+    // Logo à venir (assets/games/holdup.png) : cadre emoji en attendant.
+    logo: null,
+    borderGradient:
+      "linear-gradient(145deg, #F43F5E 0%, #DB2777 48%, #2B2D66 100%)",
+    enabled: true,
+    premium: true,
   },
   {
     id: "hottake-prep",
@@ -70,32 +87,6 @@ export const GAMES = [
    /* badgeLabel: "Prochainement",*/
   },
   {
-    id: "holdup-prep",
-    title: "Hold Up",
-    desc: "Garde le doigt posé, lâche avant que la bombe explose",
-    emoji: "💣",
-    cssClass: "holdup",
-    // Logo à venir (assets/games/holdup.png) : cadre emoji en attendant.
-    logo: null,
-    borderGradient:
-      "linear-gradient(145deg, #F43F5E 0%, #DB2777 48%, #2B2D66 100%)",
-    enabled: true,
-    premium: true,
-  },
-  {
-    id: "bunker-prep",
-    title: "Bunker",
-    desc: "Planque-toi, vise une case, survis jusqu'au bout",
-    emoji: "🛡️",
-    cssClass: "bunker",
-    // Logo à venir (assets/games/bunker.png) : cadre emoji en attendant.
-    logo: null,
-    borderGradient:
-      "linear-gradient(145deg, #22D3EE 0%, #6366F1 48%, #2B2D66 100%)",
-    enabled: true,
-    premium: true,
-  },
-  {
     id: "drawit-prep",
     title: "Draw it !",
     desc: "Un joueur dessine - les autres devinent en 60 secondes",
@@ -116,6 +107,19 @@ export const GAMES = [
     borderGradient:
       "linear-gradient(145deg, #FF3CAC 0%, #6366F1 48%, #2B2D66 100%)",
     enabled: true,
+  },
+  {
+    id: "bunker-prep",
+    title: "Bunker",
+    desc: "Planque-toi, vise une case, survis jusqu'au bout",
+    emoji: "🛡️",
+    cssClass: "bunker",
+    // Logo à venir (assets/games/bunker.png) : cadre emoji en attendant.
+    logo: null,
+    borderGradient:
+      "linear-gradient(145deg, #22D3EE 0%, #6366F1 48%, #2B2D66 100%)",
+    enabled: true,
+    premium: true,
   },
   {
     id: "dilemma-prep",

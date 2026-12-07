@@ -337,9 +337,11 @@ const MENU_SCREENS = new Set([
   "carnet",
   "help-legal",
   "privacy",
+  // Offre Hold Up / Bunker : une page d'achat, pas une manche (sinon ‹ = « Arrêter la partie »).
+  "premium-game",
 ]);
 
-/** Accueil / Menu / Amis / carnet / légal : chrome soirée, pas une manche. */
+/** Accueil / Menu / Amis / carnet / légal / offre jeu : chrome soirée, pas une manche. */
 export function isPassiveChromeScreen(screen) {
   return (
     screen === "home" ||
@@ -347,7 +349,8 @@ export function isPassiveChromeScreen(screen) {
     screen === "friends" ||
     screen === "carnet" ||
     screen === "help-legal" ||
-    screen === "privacy"
+    screen === "privacy" ||
+    screen === "premium-game"
   );
 }
 export const POST_GAME_SCREENS = new Set(["results", "leaderboard", "tiernight-end"]);
