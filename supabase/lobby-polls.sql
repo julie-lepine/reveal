@@ -128,7 +128,9 @@ as $$
     'dilemma-prep',
     'truthmeter-prep',
     'tiernight-select',
-    'trivia-prep'
+    'trivia-prep',
+    'holdup-prep',
+    'bunker-prep'
   ]::text[];
   -- REVEAL_POLL_GAME_ALLOWLIST_END
 $$;

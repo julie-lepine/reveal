@@ -1120,3 +1120,19 @@ Retour de partie (2026-12-07) : un dessinateur était bloqué à 25 traits, sans
 | Prod | appliquée le 2026-12-07 (migration `fix_drawit_stroke_cap_60`, version 20261207173407) · contrôle : plus aucun 25 dans les 4 fonctions, 60 aux mêmes endroits (1 + 5 + 1 + 2 occurrences), une seule version de chaque, droits et SECURITY DEFINER / search_path inchangés |
 
 **Statut** : repo ✅ · prod ✅ · appli à publier.
+
+## 61. Hold Up + Bunker — jeux Maître de soirée (sessions, verrou hôte, manches serveur)
+
+Deux jeux payants (inclus dans Maître de soirée) : l'hôte qui lance doit avoir le pack, les invités jouent gratuitement. Bombe Hold Up et choix Bunker gardés côté serveur.
+
+| Élément | Valeur |
+| ------- | ------ |
+| Migrations | [`feature-holdup-bunker-01-sessions.sql`](../supabase/feature-holdup-bunker-01-sessions.sql) : 7 fonctions partagées recopiées de la prod (capture 2026-12-07) avec `holdup` / `bunker` ajoutés aux listes (`game_session_state_key`, `game_session_expected_game_id`, `contribute_game_session_player`, `apply_acting_host_play`, `complete_game_session_as_actor`, `reveal_poll_allowed_game_ids` → 14 jeux, `signature_carnet_allowed_games`) + trigger `game_sessions_require_host_pack` (BEFORE INSERT OR UPDATE sur `game_sessions`, erreur `PREMIUM_HOST_PACK_REQUIRED` si `profiles.host_pack` de l'hôte du salon est faux ; ignoré quand `auth.uid()` est nul, ex. service) · [`feature-holdup-bunker-02-holdup.sql`](../supabase/feature-holdup-bunker-02-holdup.sql) : table `holdup_private` (RLS sans policy, droits clients retirés) + 11 fonctions `holdup_*` · [`feature-holdup-bunker-03-bunker.sql`](../supabase/feature-holdup-bunker-03-bunker.sql) : table `bunker_private` (lecture de sa seule ligne) + 7 fonctions `bunker_*` |
+| Capture avant | corps des 7 fonctions partagées comparés (md5 de `prosrc`, espaces normalisés) aux définitions restaurées par le rollback : identiques |
+| Rollback | [`tests/feature-holdup-bunker-rollback.sql`](../supabase/tests/feature-holdup-bunker-rollback.sql) : supprime trigger, 18 fonctions et 2 tables privées (données de manches Hold Up / Bunker uniquement), remet les 7 fonctions partagées en version 12 jeux. Non exécuté |
+| Répétition | [`tests/feature-holdup-bunker-dryrun.sql`](../supabase/tests/feature-holdup-bunker-dryrun.sql) le 2026-12-07, en transaction annulée : verrou (hôte sans pack refusé, invité avec pack refusé, Clutch libre), Hold Up 3 manches (+1 chacun, bombe absente de l'état pendant la manche, finalisation idempotente, `holdUpsPlayed` = 1), Bunker 2 manches (40 / 10 / 10 comme attendu, planque de fantôme et auto-visée refusées, fin à 0 survivant, `bunkersPlayed` = 1), `holdup_private` illisible et `bunker_private` limité à ses lignes pour `authenticated`. Aucune trace ensuite (0 compte d'essai, 0 objet) |
+| Appli | branche `feature/hold-up-bunker` : écrans `holdup-prep`, `holdup`, `bunker-prep`, `bunker`, `premium-game` ; `APP_COMPATIBILITY_BUILD` = 3, floor inchangé |
+| Contrat | `tests/featureHoldUpBunker.test.js`, `tests/lobbyPollsAllowlist.test.js` (14 jeux) |
+| Prod | appliquée le 2026-12-07 via `supabase db query --linked -f` (01, 02, 03 dans l'ordre) · contrôle : 18 fonctions, 2 tables RLS actives, trigger actif, `reveal_poll_allowed_game_ids` = 14, `game_session_state_key('holdup')` = `holdUp`, `holdup_pot(10000)` = 10, `bunker_cells_for(7)` = 12, `authenticated` sans lecture sur `holdup_private`, RPC exécutables. 0 session de jeu ouverte au moment de l'application |
+
+**Statut** : repo ✅ · essai ✅ · prod ✅ · appli à publier (les anciens builds ne voient pas ces jeux).
