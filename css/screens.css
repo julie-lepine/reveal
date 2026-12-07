@@ -2424,9 +2424,37 @@ body[data-screen="lobby"] .page:has(.back) .container > .lobby-head:first-child{
 .party-ranking__name{ flex:1; min-width:0; }
 .party-ranking__score{ font-weight:800; font-variant-numeric:tabular-nums; }
 @keyframes party-rank-in{ from{ opacity:0; transform:translateY(14px) scale(.96); } to{ opacity:1; transform:none; } }
+/* Même révélation pour tous les jeux (cumul entre manches, podium des résultats). */
+.rank-reveal{
+  opacity:0;
+  animation:party-rank-in .45s cubic-bezier(.2,.9,.3,1.2) forwards;
+  animation-delay:var(--party-delay, 0ms);
+}
+.game-scores-box__row--leader.rank-reveal .player-score{
+  display:inline-block;
+  animation:rank-leader-pop .5s ease-out both;
+  animation-delay:calc(var(--party-delay, 0ms) + 380ms);
+}
+@keyframes rank-leader-pop{
+  0%{ transform:scale(1); }
+  45%{ transform:scale(1.35); }
+  100%{ transform:scale(1); }
+}
+.trivia-results__row--champion.rank-reveal{
+  animation:party-rank-in .45s cubic-bezier(.2,.9,.3,1.2) forwards, rank-champion-glow 1.2s ease-out forwards;
+  animation-delay:var(--party-delay, 0ms), calc(var(--party-delay, 0ms) + 350ms);
+}
+@keyframes rank-champion-glow{
+  0%{ box-shadow:0 0 0 rgba(251,191,36,0); }
+  40%{ box-shadow:0 0 28px rgba(251,191,36,.55); }
+  100%{ box-shadow:0 12px 36px rgba(251,191,36,.18); }
+}
 @media (prefers-reduced-motion:reduce){
   .party-ranking__row{ animation:none; opacity:1; }
   .party-chip{ animation:none; }
+  .rank-reveal,
+  .game-scores-box__row--leader.rank-reveal .player-score,
+  .trivia-results__row--champion.rank-reveal{ animation:none; opacity:1; }
 }
 
 .party-final{ display:flex; flex-direction:column; gap:.75rem; }

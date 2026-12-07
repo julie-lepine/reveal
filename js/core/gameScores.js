@@ -6,6 +6,7 @@ import {
   sortAndRankByScore,
 } from "./competitionRank.js";
 import { resolveEveningGameScoreOrder } from "./gameScoreOrder.js";
+import { rankingRevealAttrs, shouldRevealRanking } from "./rankingReveal.js";
 
 export { mergeGameScoreOrder, resolveEveningGameScoreOrder } from "./gameScoreOrder.js";
 
@@ -32,13 +33,28 @@ export function rankPlayersByScoreMap(players, scores) {
   return sortAndRankByScore(players, (p) => scores[p.name] || 0);
 }
 
-function gameScoresBoxRowsHtml(players, scores) {
+/** Un seul emplacement : rendu complet et rafraîchissement ne rejouent pas deux fois. */
+function cumulRevealSlot() {
+  return "cumul";
+}
+
+function gameScoresBoxRowsHtml(players, scores, { revealSlot = null } = {}) {
   const ranked = rankPlayersByScoreMap(players, scores);
+  // Entre deux manches : le cumul se dévoile du dernier au premier (une fois par score).
+  const animate =
+    revealSlot != null &&
+    shouldRevealRanking(
+      revealSlot,
+      ranked.map((p) => ({ name: p.name, score: scores[p.name] || 0 }))
+    );
+  const n = ranked.length;
   return ranked
-    .map((p) => {
+    .map((p, i) => {
       const pts = scores[p.name] || 0;
+      const reveal = rankingRevealAttrs(i, n, animate);
+      const leader = p.rank === 1 && pts > 0 ? " game-scores-box__row--leader" : "";
       return `
-        <div class="game-scores-box__row">
+        <div class="game-scores-box__row${leader}${reveal.cls}"${reveal.style}>
           <span class="game-scores-box__rank">${p.rank}</span>
           ${playerAvatarHtml(p)}
           ${playerNameHtml(p, "player-name game-scores-box__name")}
@@ -152,7 +168,7 @@ export function gameCumulativeScoresHtml({
     <div class="card game-scores-box" data-scores="session">
       <p class="card-heading game-scores-box__title">${escapeHtml(title)}</p>
       ${gameLabel ? `<p class="game-scores-box__game">${escapeHtml(gameLabel)}</p>` : ""}
-      ${gameScoresBoxRowsHtml(players, scores)}
+      ${gameScoresBoxRowsHtml(players, scores, { revealSlot: cumulRevealSlot(gameId, gameLabel) })}
     </div>`;
 }
 
@@ -212,9 +228,12 @@ export function refreshGameScoresBox(app, {
   const oldRows = box.querySelectorAll(".game-scores-box__row");
   oldRows.forEach((el) => el.remove());
   const anchor = box.querySelector(".game-scores-box__game") || titleEl;
+  const rowsHtml = gameScoresBoxRowsHtml(players, scores, {
+    revealSlot: cumulRevealSlot(gameId, gameLabel),
+  });
   if (anchor) {
-    anchor.insertAdjacentHTML("afterend", gameScoresBoxRowsHtml(players, scores));
+    anchor.insertAdjacentHTML("afterend", rowsHtml);
   } else {
-    box.insertAdjacentHTML("beforeend", gameScoresBoxRowsHtml(players, scores));
+    box.insertAdjacentHTML("beforeend", rowsHtml);
   }
 }
