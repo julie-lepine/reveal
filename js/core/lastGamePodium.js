@@ -5,6 +5,7 @@ import {
   medalForCompetitionRank,
   winnersAtRank,
 } from "./competitionRank.js";
+import { rankingRevealAttrs, shouldRevealRanking } from "./rankingReveal.js";
 
 /** Snapshot sérialisable pour `lastGame.standings` (sync MP / localStorage). */
 export function serializeLastGameStandings(standings = []) {
@@ -40,20 +41,28 @@ export function lastGamePodiumHtml(lastGame) {
       : `<p class="hint hottake-final__summary">👑 <strong>${escapeHtml(winnerNames)}</strong> remporte avec <strong>${score} pts</strong>.</p>`
     : "";
 
+  // Même révélation que Hold Up / Bunker : du 3e au 1er, une fois par partie.
+  const animate = shouldRevealRanking(
+    `podium:${lastGame?.gameId || ""}:${lastGame?.at || ""}`,
+    podium
+  );
+  const n = podium.length;
+
   return `
     <h3 class="section-title">Podium</h3>
     ${summary}
     <div class="trivia-results__podium">
       ${podium
-        .map(
-          (player) => `
-        <div class="trivia-results__row ${player.rank <= 3 ? "trivia-results__row--winner" : ""} ${player.rank === 1 ? "trivia-results__row--champion" : ""}">
+        .map((player, i) => {
+          const reveal = rankingRevealAttrs(i, n, animate);
+          return `
+        <div class="trivia-results__row ${player.rank <= 3 ? "trivia-results__row--winner" : ""} ${player.rank === 1 ? "trivia-results__row--champion" : ""}${reveal.cls}"${reveal.style}>
           <span class="trivia-results__medal">${medalForCompetitionRank(player.rank)}</span>
           ${playerAvatarHtml(player)}
           ${playerNameHtml(player, "player-name trivia-results__name")}
           <span class="trivia-results__score">${player.score} pts</span>
-        </div>`
-        )
+        </div>`;
+        })
         .join("")}
     </div>`;
 }
