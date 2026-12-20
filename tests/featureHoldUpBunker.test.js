@@ -13,6 +13,9 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+// Jeux pas encore sortis (js/config/gameRelease.js) : ces tests les voient comme un hôte `?labs=1`.
+globalThis.location = { search: "?labs=1", hash: "", pathname: "/" };
+
 let supabaseConfigured = true;
 mock.module("../js/core/supabaseClient.js", {
   namedExports: {

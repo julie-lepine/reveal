@@ -1,8 +1,10 @@
 import { TRAITRE_MIN_PLAYERS } from "./traitre.js";
+import { PARTY_GAMES_VISIBLE } from "../js/config/gameRelease.js";
 
 /**
  * Catalogue des jeux affichés dans le menu (grille 2 colonnes, dans cet ordre).
  * `enabled: false` → section « Bientôt » (gameSelect).
+ * `hidden: true` → nulle part (jeu pas encore sorti, js/config/gameRelease.js).
  * Hold Up (3e) et Bunker (10e) sont volontairement espacés : jamais sur la même ligne.
  */
 export const GAMES = [
@@ -38,7 +40,8 @@ export const GAMES = [
     logo: null,
     borderGradient:
       "linear-gradient(145deg, #F43F5E 0%, #DB2777 48%, #2B2D66 100%)",
-    enabled: true,
+    enabled: PARTY_GAMES_VISIBLE,
+    hidden: !PARTY_GAMES_VISIBLE,
     premium: true,
   },
   {
@@ -118,7 +121,8 @@ export const GAMES = [
     logo: null,
     borderGradient:
       "linear-gradient(145deg, #22D3EE 0%, #6366F1 48%, #2B2D66 100%)",
-    enabled: true,
+    enabled: PARTY_GAMES_VISIBLE,
+    hidden: !PARTY_GAMES_VISIBLE,
     premium: true,
   },
   {
@@ -167,5 +171,5 @@ export const GAMES = [
   },
 ];
 
-export const GAMES_COMING_SOON = GAMES.filter((g) => !g.enabled);
+export const GAMES_COMING_SOON = GAMES.filter((g) => !g.enabled && !g.hidden);
 export const GAMES_AVAILABLE = GAMES.filter((g) => g.enabled);

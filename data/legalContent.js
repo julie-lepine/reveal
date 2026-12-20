@@ -6,6 +6,12 @@ import {
   INSTAGRAM_HANDLE,
   INSTAGRAM_PROFILE_URL,
 } from "./appConfig.js";
+import { PARTY_GAMES_VISIBLE } from "../js/config/gameRelease.js";
+
+/** Mention des jeux Maître de soirée : seulement une fois sortis (js/config/gameRelease.js). */
+const HOST_PACK_GAMES_LEGAL = PARTY_GAMES_VISIBLE
+  ? " et les jeux Hold Up et Bunker lorsque vous êtes l'hôte du salon ; les autres joueurs du salon jouent à ces jeux sans achat"
+  : "";
 
 export const PRIVACY_POLICY = {
   title: "Politique de confidentialité",
@@ -41,7 +47,9 @@ export const PRIVACY_POLICY = {
     },
     {
       heading: "Achat Maître de soirée",
-      body: "L'option Maître de soirée à vie (7,99 € TTC) est un achat in-app. Elle inclut Signature et Sans pub. Si vous avez déjà Sans pub sans Signature, l'upgrade coûte 5,00 € TTC. Si vous avez déjà Signature, l'upgrade coûte 3,00 € TTC. Le paiement est encaissé par Google Play ou l'App Store (Apple), pas par HAVEFUNCORP. RevenueCat transmet l'état de l'achat pour l'associer au compte REVEAL (pas à l'appareil). Les invités et le web ne peuvent pas acheter. L'achat se restaure après réinstallation ou changement de téléphone, en se connectant au même compte. Maître de soirée débloque un lobby jusqu'à 14 joueurs (toi + 13) et les jeux Hold Up et Bunker lorsque vous êtes l'hôte du salon ; les autres joueurs du salon jouent à ces jeux sans achat. Un Maître invité dans le salon d'un autre joueur n'élargit pas ce lobby. L'identité Signature (couleur, cadre, emojis extra, photo) et le carnet personnel restent ceux de Signature.",
+      body: "L'option Maître de soirée à vie (7,99 € TTC) est un achat in-app. Elle inclut Signature et Sans pub. Si vous avez déjà Sans pub sans Signature, l'upgrade coûte 5,00 € TTC. Si vous avez déjà Signature, l'upgrade coûte 3,00 € TTC. Le paiement est encaissé par Google Play ou l'App Store (Apple), pas par HAVEFUNCORP. RevenueCat transmet l'état de l'achat pour l'associer au compte REVEAL (pas à l'appareil). Les invités et le web ne peuvent pas acheter. L'achat se restaure après réinstallation ou changement de téléphone, en se connectant au même compte. Maître de soirée débloque un lobby jusqu'à 14 joueurs (toi + 13)" +
+        HOST_PACK_GAMES_LEGAL +
+        ". Un Maître invité dans le salon d'un autre joueur n'élargit pas ce lobby. L'identité Signature (couleur, cadre, emojis extra, photo) et le carnet personnel restent ceux de Signature.",
     },
     {
       heading: "Conservation",
