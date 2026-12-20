@@ -41,9 +41,9 @@ function extractCloseLobbyPollBody(sql) {
 }
 
 describe("lobby poll allowlist drift (Vague 1)", () => {
-  it("SQL allowlist == GAMES_AVAILABLE ids (triés)", () => {
+  it("SQL allowlist == catalogue, jeux pas encore sortis compris (triés)", () => {
     const fromSql = extractSqlAllowlist(readSql()).sort();
-    const fromJs = GAMES_AVAILABLE.map((g) => g.id).sort();
+    const fromJs = GAMES.filter((g) => g.enabled || g.hidden).map((g) => g.id).sort();
 
     assert.deepEqual(
       fromSql,
@@ -53,7 +53,7 @@ describe("lobby poll allowlist drift (Vague 1)", () => {
   });
 
   it("allowlist = IDs catalogue enabled, pas une liste d’écrans play reconstruite", () => {
-    const catalogIds = new Set(GAMES.filter((g) => g.enabled).map((g) => g.id));
+    const catalogIds = new Set(GAMES.filter((g) => g.enabled || g.hidden).map((g) => g.id));
     for (const id of extractSqlAllowlist(readSql())) {
       assert.ok(catalogIds.has(id), `${id} absent de GAMES enabled`);
     }

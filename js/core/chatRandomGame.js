@@ -7,7 +7,7 @@
  * Seuls les lancements catalogue (`restartGame` / tiles game-select) sont bloqués
  * tant que `isChatRouletteActive` est vrai.
  */
-import { GAMES_AVAILABLE } from "../../data/games.js";
+import { GAMES, GAMES_AVAILABLE } from "../../data/games.js";
 import { filterUnlockedCatalogGames } from "./premiumGames.js";
 import { createActionLock } from "./actionLock.js";
 import {
@@ -89,7 +89,7 @@ let appliedEventSig = null;
 const opportunisticClearedIds = new Set();
 
 function catalogById(tileId) {
-  const g = GAMES_AVAILABLE.find((x) => x.id === tileId);
+  const g = GAMES.find((x) => x.id === tileId);
   if (!g) return null;
   return { id: g.id, title: g.title, emoji: g.emoji || "🎲", logo: g.logo || "" };
 }

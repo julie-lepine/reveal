@@ -166,6 +166,8 @@ Privacy publique + in-app alignées **7 sept 2026** (Sans pub, Signature, Maîtr
 
 ## Jeux Maître de soirée : Hold Up + Bunker (7 déc 2026)
 
+> **Masqués depuis le 20 déc 2026** (version stores prix + animations, 12 jeux). Interrupteur unique : `PARTY_GAMES_RELEASED` dans `js/config/gameRelease.js` (`true` pour les sortir). Test sur le web : `?labs=1` côté hôte, sans effet dans l'app native. SQL inchangé.
+
 Branche `feature/hold-up-bunker`. **14 jeux** au catalogue : 12 gratuits + **Hold Up** 💣 et **Bunker** 🛡️ inclus dans Maître de soirée (prix inchangé, 7,99 €).
 
 - **Règle** : l'hôte qui lance doit avoir Maître de soirée ; les invités jouent gratuitement. Tuiles visibles par tous (badge 🔒 / 👑), écran d'offre dédié (`premium-game`) qui réutilise `purchaseHost`.

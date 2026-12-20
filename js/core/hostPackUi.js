@@ -1,4 +1,5 @@
 import { PACK_HOST_LABEL, PACK_SIGNATURE_LABEL } from "../config/premiumPacks.js";
+import { PARTY_GAMES_VISIBLE } from "../config/gameRelease.js";
 import { isHostPack } from "./entitlements.js";
 import { getState } from "./state.js";
 import { hostSkuForUser } from "./purchases.js";
@@ -16,7 +17,7 @@ function hostPriceForUser(user) {
 }
 
 export const HOST_FEATURES = [
-  "2 jeux en plus : Hold Up et Bunker",
+  ...(PARTY_GAMES_VISIBLE ? ["2 jeux en plus : Hold Up et Bunker"] : []),
   "14 joueurs dans le lobby (toi + 13)",
   "Tout Signature : ton profil, pas un pseudo générique",
   "Plus de pub, sur tous tes appareils",
